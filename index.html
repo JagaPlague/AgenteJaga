@@ -13,8 +13,14 @@
         #status { font-size: 0.65rem; padding: 3px 6px; border-radius: 4px; background: #ef4444; }
         #status.connected { background: #22c55e; }
 
-        /* Holograma flotante central */
+        /* Holograma flotante central con canvas */
         .holo-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; z-index: 5; }
+        .holo-rings {
+            position: absolute; width: 200px; height: 200px; border-radius: 50%;
+            border: 2px dashed rgba(56, 189, 248, 0.5);
+            animation: spin-reverse 10s linear infinite;
+            z-index: 6;
+        }
         .holo-avatar {
             width: 160px; height: 160px; border-radius: 50%;
             background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(14,165,233,0.2) 70%, transparent 100%);
@@ -23,18 +29,26 @@
             position: relative;
             box-shadow: 0 0 40px rgba(56, 189, 248, 0.4), inset 0 0 25px rgba(56, 189, 248, 0.4);
             animation: float 4s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
+            z-index: 7;
         }
         .holo-core {
             width: 80px; height: 80px; border-radius: 50%;
             background: linear-gradient(135deg, #3b82f6, #06b6d4, #6366f1);
             box-shadow: 0 0 30px #3b82f6;
             animation: spin 6s linear infinite;
+            z-index: 8;
         }
-        .holo-rings {
-            position: absolute; width: 200px; height: 200px; border-radius: 50%;
-            border: 2px dashed rgba(56, 189, 248, 0.5);
-            animation: spin-reverse 10s linear infinite;
+        .holo-status-text {
+            margin-top: 25px; 
+            font-size: 0.9rem; 
+            color: #38bdf8; 
+            text-align: center; 
+            font-weight: 500;
+            text-shadow: 0 0 10px rgba(56,189,248,0.5);
+            height: 24px;
+            z-index: 8;
         }
+
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-12px); }
@@ -46,8 +60,6 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         @keyframes spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
 
-        .holo-status-text { margin-top: 25px; font-size: 0.9rem; color: #38bdf8; text-align: center; font-weight: 500; text-shadow: 0 0 10px rgba(56,189,248,0.5); }
-
         /* Panel desplegable de texto y comandos */
         #textPanel {
             position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.98);
@@ -58,8 +70,8 @@
         }
         #textPanel.open { transform: translateY(0); }
         .panel-handle { width: 50px; height: 5px; background: #38bdf8; border-radius: 3px; align-self: center; margin-bottom: 12px; cursor: pointer; box-shadow: 0 0 10px #38bdf8; }
-        
-        #chat { flex: 1; background: #0b0f19; border-radius: 10px; padding: 12px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px; min-height: 140px; max-height: 240px; }
+
+        #chat { flex: 1; background: #0b0f19; border-radius: 10px; padding: 12px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; min-height: 140px; max-height: 240px; }
         .msg { padding: 9px 13px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; word-break: break-word; }
         .user { background: #3b82f6; align-self: flex-end; color: white; }
         .jaga { background: #1e293b; align-self: flex-start; border: 1px solid #334155; color: #f1f5f9; }
@@ -83,7 +95,7 @@
         <span id="status">Desconectado</span>
     </header>
 
-    <!-- Holograma flotante central -->
+    <!-- Holograma flotante central con canvas -->
     <div class="holo-container" onclick="togglePanel()">
         <div class="holo-rings"></div>
         <div class="holo-avatar">
