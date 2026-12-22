@@ -1,232 +1,1067 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="night">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAGA Holo Mobile</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#030712">
-    <style>
-        body { font-family: system-ui, sans-serif; background: #030712; color: #f8fafc; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; overflow: hidden; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; z-index: 10; }
-        h1 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-        #status { font-size: 0.65rem; padding: 3px 6px; border-radius: 4px; background: #ef4444; }
-        #status.connected { background: #22c55e; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="jaga-token" content="__JAGA_TOKEN__">
+<meta name="color-scheme" content="dark light">
+<title>JAGA</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#050a18;--bg2:#0a1330;--glass:rgba(14,24,52,.62);--glass2:rgba(20,34,72,.55);--line:rgba(120,170,255,.16);
+  --text:#e8efff;--muted:#8da2cf;--accent:#3db4ff;--accent2:#7c6cff;--ok:#38e0a1;--warn:#ffb02e;--danger:#ff4d6a;
+  --code:#071026;--shadow:0 10px 40px rgba(0,0,0,.45);--radius:16px;--fs:16px;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,ui-monospace,monospace;
+  --sans:"Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+}
+[data-theme="contrast"]{--bg:#000;--bg2:#000;--glass:#0a0a0a;--glass2:#141414;--line:#fff;--text:#fff;--muted:#e0e0e0;--accent:#00e5ff;--accent2:#ffea00;--code:#000;--ok:#00ff9c;--warn:#ffd000;--danger:#ff5c7a}
+[data-theme="light"]{--bg:#eef3fc;--bg2:#e2ebfa;--glass:rgba(255,255,255,.82);--glass2:rgba(255,255,255,.9);--line:rgba(30,60,130,.18);--text:#10203f;--muted:#4b5f88;--accent:#0a74da;--accent2:#5b46e0;--ok:#0a8f62;--warn:#b86e00;--danger:#d1183a;--code:#f3f6fd;--shadow:0 10px 30px rgba(20,40,90,.15)}
+*{box-sizing:border-box}
+html{font-size:var(--fs);height:100%}
+body{margin:0;height:100%;font-family:var(--sans);color:var(--text);background:radial-gradient(1200px 700px at 78% -10%,#14275c 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#2a1346 0%,transparent 55%),var(--bg);overflow:hidden}
+[data-theme="light"] body{background:radial-gradient(1200px 700px at 78% -10%,#cfe0ff 0%,transparent 60%),var(--bg)}
+[data-theme="contrast"] body{background:#000}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1px 1px at 20% 30%,#9cc7ff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#7fb2ff,transparent),radial-gradient(1px 1px at 90% 60%,#cfe3ff,transparent),radial-gradient(1px 1px at 10% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 55%,#8aa7ff,transparent);background-size:420px 420px}
+[data-theme="light"] .stars,[data-theme="contrast"] .stars{display:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#000;padding:8px 14px;border-radius:8px;z-index:100}.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{position:relative;display:grid;grid-template-columns:272px minmax(0,1fr) 0;height:100%;transition:grid-template-columns .25s ease}
+.app.panel-open{grid-template-columns:272px minmax(0,1fr) 340px}
+.app.side-closed{grid-template-columns:0 minmax(0,1fr) 0}.app.side-closed.panel-open{grid-template-columns:0 minmax(0,1fr) 340px}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line)}
+/* sidebar */
+#sidebar{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-width:0 1px 0 0;padding:14px 12px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 0 18px rgba(61,180,255,.45)}
+.brand b{letter-spacing:.32em;font-size:1.15rem;background:linear-gradient(90deg,var(--accent),#fff 60%,#ff6b86);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .brand b{background:linear-gradient(90deg,#0a74da,#5b46e0);-webkit-background-clip:text;background-clip:text}
+[data-theme="contrast"] .brand b{background:none;color:#fff}
+.btn{border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:9px 14px;min-height:40px;transition:.15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,180,255,.14)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:600}
+[data-theme="contrast"] .btn.primary{color:#000;background:var(--accent)}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:.85rem;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.search{width:100%;background:transparent;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:40px}
+.convs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:3px;margin:0 -4px;padding:0 4px}
+.conv{display:flex;align-items:center;gap:6px;border-radius:11px;padding:2px;border:1px solid transparent}
+.conv:hover{background:var(--glass2)}.conv.active{background:var(--glass2);border-color:var(--line)}
+.conv button.open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:10px}
+.conv button.del{background:none;border:0;opacity:0;padding:6px 9px;border-radius:8px;color:var(--muted)}
+.conv:hover .del,.conv:focus-within .del{opacity:1}.conv .del:hover{color:var(--danger)}
+.side-foot{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted);padding:5px 10px;border:1px solid var(--line);border-radius:99px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 transparent}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--danger);box-shadow:0 0 10px var(--danger)}
+/* main */
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header.top .grow{flex:1;min-width:120px;display:flex;align-items:center;gap:12px}
+#miniOrb{width:44px;height:44px;flex:none}
+.title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36vw}
+.status{font-size:.82rem;color:var(--muted)}
+select{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;max-width:210px}
+select option{background:#0b1531;color:#e8efff}[data-theme="light"] select option{background:#fff;color:#10203f}
+.chip{font-size:.74rem;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.live{border-color:var(--danger);color:var(--danger);animation:pulse 1.6s infinite}.chip.dry{border-color:var(--warn);color:var(--warn)}
+#log{flex:1;overflow:auto;padding:18px clamp(12px,4vw,56px) 12px;scroll-behavior:smooth}
+.col{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px;animation:rise .28s ease both}
+.msg.user{justify-content:flex-end}
+.bubble{background:linear-gradient(135deg,rgba(61,180,255,.22),rgba(124,108,255,.22));border:1px solid var(--line);border-radius:18px 18px 4px 18px;padding:11px 15px;max-width:82%;white-space:pre-wrap;word-break:break-word}
+.avatar{width:32px;height:32px;flex:none;border-radius:50%;background:radial-gradient(circle at 30% 30%,#9ad7ff,var(--accent) 45%,#1b3a8a);box-shadow:0 0 14px rgba(61,180,255,.55);margin-top:2px}
+.msg.busy .avatar{animation:pulse 1.4s infinite}
+.turn{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.content{line-height:1.62;word-break:break-word}
+.content.caret::after{content:"";display:inline-block;width:8px;height:1.05em;background:var(--accent);margin-left:2px;vertical-align:text-bottom;animation:blink 1s steps(2) infinite;border-radius:2px}
+.content p{margin:.4em 0}.content ul,.content ol{margin:.4em 0;padding-left:1.4em}.content h1,.content h2,.content h3{margin:.8em 0 .3em;line-height:1.25}
+.content blockquote{margin:.5em 0;padding:.2em 1em;border-left:3px solid var(--accent);color:var(--muted)}
+.content a{color:var(--accent)}.content hr{border:0;border-top:1px solid var(--line)}
+.content code.i{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:var(--mono);font-size:.88em}
+.content table{border-collapse:collapse;display:block;overflow:auto}.content th,.content td{border:1px solid var(--line);padding:6px 10px}
+.code{background:var(--code);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:.6em 0}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:.76rem;color:var(--muted);border-bottom:1px solid var(--line);font-family:var(--mono)}
+.code pre{margin:0;padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:.86rem;line-height:1.5;max-height:460px}
+.think{border:1px dashed rgba(124,108,255,.5);border-radius:12px;padding:6px 12px;color:var(--muted);font-size:.88rem;background:rgba(124,108,255,.06)}
+.think summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.think summary::-webkit-details-marker{display:none}
+.think.live summary::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 1s infinite}
+.think .tt{white-space:pre-wrap;margin-top:6px;max-height:240px;overflow:auto;font-family:var(--mono);font-size:.8rem}
+.tool{border:1px solid var(--line);border-radius:12px;background:var(--glass2);overflow:hidden}
+.tool>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;min-height:40px}.tool>summary::-webkit-details-marker{display:none}
+.tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(61,180,255,.16);color:var(--accent);border:1px solid rgba(61,180,255,.3)}
+.tag.write{background:rgba(255,176,46,.14);color:var(--warn);border-color:rgba(255,176,46,.35)}.tag.exec,.tag.self,.tag.screen{background:rgba(255,77,106,.14);color:var(--danger);border-color:rgba(255,77,106,.35)}
+.tool .tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.tool .st{font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.spin{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.ok{color:var(--ok)}.bad{color:var(--danger)}
+.tool .body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.tool pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.approval{border:1px solid var(--warn);border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,rgba(255,176,46,.1),rgba(255,77,106,.08));animation:glow 2s infinite;display:flex;flex-direction:column;gap:8px}
+.approval.danger{border-color:var(--danger)}
+.approval h4{margin:0;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.approval pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;max-height:260px;overflow:auto;word-break:break-word}
+.approval .row{display:flex;gap:8px;flex-wrap:wrap}.approval.done{animation:none;opacity:.7;border-color:var(--line)}
+.approval input{flex:1;min-width:160px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.screen{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--glass2);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.screen img{max-width:260px;width:100%;border-radius:8px;border:1px solid var(--line)}.screen .log2{font-size:.82rem;color:var(--muted);flex:1;min-width:140px;white-space:pre-wrap}
+.notice{font-size:.85rem;color:var(--warn);border-left:3px solid var(--warn);padding:2px 10px}
+.errorbox{border:1px solid var(--danger);color:var(--danger);border-radius:12px;padding:10px 14px;background:rgba(255,77,106,.08)}
+/* empty state */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin:4vh auto 0;max-width:720px}
+#bigOrb{width:min(250px,56vw);height:min(250px,56vw)}
+.empty h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem);font-weight:650;letter-spacing:.01em}
+.empty p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+.sugg{border:1px solid var(--line);background:var(--glass);border-radius:14px;padding:11px 15px;max-width:300px;text-align:left;font-size:.92rem;transition:.15s;min-height:44px}
+.sugg:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(61,180,255,.15)}
+.banner{border:1px solid var(--warn);border-radius:12px;padding:10px 14px;font-size:.9rem;background:rgba(255,176,46,.08);text-align:left;width:100%}
+.banner.bad{border-color:var(--danger);background:rgba(255,77,106,.08)}
+.banner code{font-family:var(--mono);background:var(--code);padding:2px 7px;border-radius:6px;border:1px solid var(--line)}
+/* composer */
+.composer{padding:8px clamp(12px,4vw,56px) calc(14px + env(safe-area-inset-bottom))}
+.box{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;background:var(--glass);backdrop-filter:blur(18px);box-shadow:var(--shadow);transition:.2s}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,180,255,.18),var(--shadow)}
+.box textarea{flex:1;background:transparent;border:0;outline:0;resize:none;max-height:220px;min-height:28px;line-height:1.5;padding:8px 0}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);display:grid;place-items:center;flex:none;font-size:1.05rem}
+.round.send{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff}[data-theme="contrast"] .round.send{color:#000;background:var(--accent)}
+.round.stop{background:var(--danger);border:0;color:#fff}.round.rec{border-color:var(--danger);color:var(--danger);animation:pulse 1.2s infinite}
+.hint{max-width:860px;margin:6px auto 0;text-align:center;font-size:.76rem;color:var(--muted)}
+/* panel */
+#panel{overflow:hidden;border-width:0 0 0 1px;display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 11px;color:var(--muted);white-space:nowrap;border-radius:8px 8px 0 0}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.pane{flex:1;overflow:auto;padding:14px;display:none;flex-direction:column;gap:10px}.pane.on{display:flex}
+.pane h3{margin:0;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.item{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--glass2);font-size:.9rem;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.item .grow{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}.item small{color:var(--muted);display:block}
+.todo{display:flex;gap:9px;align-items:flex-start;padding:7px 4px;font-size:.92rem}.todo i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);margin-top:2px}
+.todo.in_progress i{border-color:var(--accent);animation:pulse 1.2s infinite}.todo.done i{background:var(--ok);border-color:var(--ok)}.todo.done span{text-decoration:line-through;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.crumb{font-family:var(--mono);font-size:.8rem;color:var(--muted);word-break:break-all}
+.latency{width:100%;font-size:.74rem;border-collapse:collapse;font-family:var(--mono)}.latency td,.latency th{padding:3px 5px;border-bottom:1px solid var(--line);text-align:right}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--text);padding:0;width:min(640px,94vw);max-height:90vh;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(2,6,18,.72);backdrop-filter:blur(4px)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:1.05rem}
+.db{padding:16px 18px;overflow:auto;max-height:70vh;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:.85rem;color:var(--muted)}.field input[type=text],.field input[type=password],.field input[type=number],.field select{background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px;max-width:none;width:100%}
+.field .h{font-size:.78rem;color:var(--muted)}.check{display:flex;gap:10px;align-items:center;min-height:36px}.check input{width:20px;height:20px;accent-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--glass2)}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--bg2);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow);animation:rise .25s}
+.toast.bad{border-color:var(--danger)}
 
-        /* Holograma flotante central con canvas */
-        .holo-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; z-index: 5; }
-        .holo-rings {
-            position: absolute; width: 200px; height: 200px; border-radius: 50%;
-            border: 2px dashed rgba(56, 189, 248, 0.5);
-            animation: spin-reverse 10s linear infinite;
-            z-index: 6;
-        }
-        .holo-avatar {
-            width: 160px; height: 160px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(14,165,233,0.2) 70%, transparent 100%);
-            border: 2px solid rgba(56, 189, 248, 0.8);
-            display: flex; align-items: center; justify-content: center;
-            position: relative;
-            box-shadow: 0 0 40px rgba(56, 189, 248, 0.4), inset 0 0 25px rgba(56, 189, 248, 0.4);
-            animation: float 4s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
-            z-index: 7;
-        }
-        .holo-core {
-            width: 80px; height: 80px; border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #06b6d4, #6366f1);
-            box-shadow: 0 0 30px #3b82f6;
-            animation: spin 6s linear infinite;
-            z-index: 8;
-        }
-        .holo-status-text {
-            margin-top: 25px; 
-            font-size: 0.9rem; 
-            color: #38bdf8; 
-            text-align: center; 
-            font-weight: 500;
-            text-shadow: 0 0 10px rgba(56,189,248,0.5);
-            height: 24px;
-            z-index: 8;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-12px); }
-        }
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.4); }
-            50% { box-shadow: 0 0 60px rgba(56, 189, 248, 0.8); }
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-
-        /* Panel desplegable de texto y comandos */
-        #textPanel {
-            position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.98);
-            border-top: 2px solid #38bdf8; border-radius: 20px 20px 0 0; padding: 15px;
-            transform: translateY(calc(100% - 60px)); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; flex-direction: column; max-height: 75vh; box-sizing: border-box;
-            backdrop-filter: blur(15px); z-index: 100; box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
-        }
-        #textPanel.open { transform: translateY(0); }
-        .panel-handle { width: 50px; height: 5px; background: #38bdf8; border-radius: 3px; align-self: center; margin-bottom: 12px; cursor: pointer; box-shadow: 0 0 10px #38bdf8; }
-
-        #chat { flex: 1; background: #0b0f19; border-radius: 10px; padding: 12px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; min-height: 140px; max-height: 240px; }
-        .msg { padding: 9px 13px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; word-break: break-word; }
-        .user { background: #3b82f6; align-self: flex-end; color: white; }
-        .jaga { background: #1e293b; align-self: flex-start; border: 1px solid #334155; color: #f1f5f9; }
-
-        .input-box { display: flex; gap: 8px; margin-bottom: 8px; }
-        input { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #030712; color: white; font-size: 0.95rem; outline: none; }
-        input:focus { border-color: #38bdf8; }
-        button { padding: 11px 18px; border-radius: 10px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
-        
-        .config-row { display: flex; gap: 6px; font-size: 0.8rem; margin-top: 5px; }
-        .config-row input { font-size: 0.8rem; padding: 8px; }
-        .config-row button { font-size: 0.8rem; padding: 8px 10px; background: #475569; }
-        
-        .actions-row { display: flex; gap: 8px; margin-top: 5px; }
-        .actions-row button { flex: 1; background: #eab308; color: #000; font-size: 0.85rem; padding: 10px; font-weight: bold; }
-    </style>
+/* ===== Modo voz: solo JAGA (esfera) al centro, sin texto ===== */
+#stage{display:none}
+body.voice #stage{display:flex;position:fixed;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
+#stageOrb{width:min(94vh,96vw);height:min(94vh,96vw);cursor:pointer;filter:drop-shadow(0 0 40px rgba(61,180,255,.25))}
+#stageHint{position:absolute;bottom:9vh;color:var(--muted);font-size:1.05rem;letter-spacing:.06em;animation:pulse 2.2s infinite}
+#stageNotes{position:absolute;top:3vh;left:50%;transform:translateX(-50%);width:min(680px,92vw);display:flex;flex-direction:column;gap:8px;z-index:6}
+#stageCtl{position:absolute;right:18px;bottom:18px;display:flex;gap:10px;opacity:.35;transition:opacity .2s}
+#stageCtl:hover,#stageCtl:focus-within{opacity:1}
+#stageCtl .round{width:46px;height:46px}
+#stageCtl .round.off{border-color:var(--danger);color:var(--danger)}
+body.voice #sidebar,body.voice header.top,body.voice .composer,body.voice #panel{display:none!important}
+body.voice .app,body.voice .app.panel-open,body.voice .app.side-closed{grid-template-columns:minmax(0,1fr)!important}
+body.voice #log{position:fixed;left:0;right:0;bottom:0;height:0;padding:0;overflow:visible;z-index:30}
+body.voice .msg.user,body.voice .avatar,body.voice .content,body.voice .think,body.voice .tool,body.voice .notice,body.voice .screen,body.voice .errorbox,body.voice #empty{display:none!important}
+body.voice .msg{display:block}
+body.voice .approval{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);width:min(580px,92vw);z-index:50;background:var(--bg2)}
+body.text #stage{display:none}
+#toVoice{display:none}body.text #toVoice{display:inline-flex}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.45}}@keyframes glow{50%{box-shadow:0 0 22px rgba(255,176,46,.35)}}
+@media (max-width:980px){
+  .app,.app.panel-open,.app.side-closed,.app.side-closed.panel-open{grid-template-columns:minmax(0,1fr)}
+  #sidebar,#panel{position:fixed;top:0;bottom:0;z-index:40;width:min(86vw,320px);transition:transform .25s}
+  #sidebar{left:0;transform:translateX(-105%);background:var(--bg2)}#panel{right:0;transform:translateX(105%);background:var(--bg2);width:min(92vw,360px)}
+  .app.side-open #sidebar{transform:none}.app.panel-open #panel{transform:none}
+  .title{max-width:30vw}.bubble{max-width:92%}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+body.reduce *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
+</style>
 </head>
-<body>
-    <header>
-        <h1><span>✨ JAGA Holo</span></h1>
-        <span id="status">Desconectado</span>
+<body class="voice">
+<a class="skip" href="#input">Saltar al mensaje</a>
+<div class="stars" aria-hidden="true"></div>
+<div id="stage" aria-label="JAGA, asistente de voz">
+  <div id="stageNotes"></div>
+  <canvas id="stageOrb" width="900" height="900" role="button" tabindex="0" aria-label="JAGA. Toca para activar o detener la voz"></canvas>
+  <div id="stageHint" hidden>Toca a JAGA para activar la voz</div>
+  <div id="stageCtl">
+    <button class="round" id="ctlMute" type="button" aria-label="Silenciar o activar el micrófono" title="Micrófono (silenciar / activar)">🎙</button>
+    <button class="round" id="ctlText" type="button" aria-label="Abrir panel de texto" title="Abrir texto (o di «modo texto»)">⌨</button>
+    <button class="round" id="ctlSet" type="button" aria-label="Ajustes" title="Ajustes">⚙</button>
+  </div>
+</div>
+<div class="app panel-open" id="app">
+  <nav id="sidebar" class="glass" aria-label="Conversaciones">
+    <div class="brand"><img src="/logo.png" alt=""><b>JAGA</b></div>
+    <button class="btn primary" id="newChat" type="button">＋ Nueva conversación</button>
+    <input class="search" id="search" type="search" placeholder="Buscar conversaciones" aria-label="Buscar conversaciones">
+    <div class="convs" id="convs" role="list"></div>
+    <div class="side-foot">
+      <button class="btn sm" id="openSettings" type="button">⚙ Ajustes</button>
+      <button class="btn sm" id="openHelp" type="button">⌨ Atajos</button>
+    </div>
+    <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Conectando…</span></span>
+  </nav>
+
+  <main id="main">
+    <header class="top">
+      <button class="btn sm" id="toggleSide" type="button" aria-label="Mostrar u ocultar conversaciones" title="Conversaciones (Ctrl+B)">☰</button>
+      <div class="grow">
+        <canvas id="miniOrb" width="88" height="88" aria-hidden="true"></canvas>
+        <div style="min-width:0"><div class="title" id="title">JAGA</div><div class="status" id="status" role="status" aria-live="polite">Listo</div></div>
+      </div>
+      <button class="btn sm" id="toVoice" type="button" title="Volver al modo voz (o di «modo voz»)">🎙 Modo voz</button>
+      <span class="chip" id="planChip" hidden></span>
+      <span class="chip" id="pcChip" hidden></span>
+      <label class="sr" for="modelSel">Modelo</label><select id="modelSel" title="Modelo"></select>
+      <label class="sr" for="modeSel">Modo de permisos</label>
+      <select id="modeSel" title="Modo de permisos">
+        <option value="readonly">🔒 Solo lectura</option><option value="ask">✋ Preguntar todo</option>
+        <option value="balanced">⚖ Equilibrado</option><option value="auto">⚡ Autónomo</option>
+      </select>
+      <button class="btn sm" id="togglePanel" type="button" aria-label="Mostrar u ocultar panel" title="Panel (Ctrl+.)">▤</button>
     </header>
 
-    <!-- Holograma flotante central con canvas -->
-    <div class="holo-container" onclick="togglePanel()">
-        <div class="holo-rings"></div>
-        <div class="holo-avatar">
-            <div class="holo-core"></div>
-        </div>
-        <div class="holo-status-text" id="holoStatusText">✨ Toca aquí para desplegar chat y controles</div>
+    <div id="log" role="log" aria-live="polite" aria-relevant="additions" tabindex="-1"><div class="col" id="col"></div></div>
+
+    <div class="composer">
+      <div class="box">
+        <label class="sr" for="input">Escribe tu mensaje</label>
+        <textarea id="input" rows="1" placeholder="Pídeme algo: programar, investigar, automatizar, crear una herramienta…" autocomplete="off"></textarea>
+        <button class="round" id="mic" type="button" aria-label="Dictar por voz" title="Dictar por voz">🎙</button>
+        <button class="round send" id="send" type="button" aria-label="Enviar" title="Enviar (Enter)">➤</button>
+        <button class="round stop" id="stop" type="button" aria-label="Detener" title="Detener (Esc)" hidden>■</button>
+      </div>
+      <div class="hint" id="hint">Enter envía · Shift+Enter nueva línea · Esc detiene · <kbd>?</kbd> atajos</div>
     </div>
+  </main>
 
-    <!-- Panel de chat y ajustes deslizante -->
-    <div id="textPanel">
-        <div class="panel-handle" onclick="togglePanel()"></div>
-        <div id="chat">
-            <div class="msg jaga">Hola. Soy tu holograma JAGA en tiempo real. Escribe comandos o autoriza acciones desde aquí.</div>
-        </div>
-        <div class="input-box">
-            <input type="text" id="msg" placeholder="Escribe un comando para tu PC..." onkeydown="if(event.key==='Enter')send()">
-            <button onclick="send()">Enviar</button>
-        </div>
-        <div class="actions-row">
-            <button onclick="authorize()">⚠️ Autorizar Última Acción</button>
-        </div>
-        <div class="config-row">
-            <input type="text" id="serverUrl" placeholder="URL ngrok">
-            <button onclick="setServer()">URL</button>
-            <input type="password" id="authToken" placeholder="Token Secreto">
-            <button onclick="setToken()">Token</button>
-        </div>
+  <aside id="panel" class="glass" aria-label="Panel de trabajo">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-pane="plan" aria-selected="true">Plan</button>
+      <button class="tab" role="tab" data-pane="files" aria-selected="false">Archivos</button>
+      <button class="tab" role="tab" data-pane="screen" aria-selected="false">Pantalla</button>
+      <button class="tab" role="tab" data-pane="memory" aria-selected="false">Memoria</button>
+      <button class="tab" role="tab" data-pane="tools" aria-selected="false">Herramientas</button>
+      <button class="tab" role="tab" data-pane="self" aria-selected="false">Cambios</button>
     </div>
+    <section class="pane on" id="pane-plan" role="tabpanel"><h3>Plan de trabajo</h3><div class="bar"><div id="planBar" style="width:0%"></div></div><div id="planList"><p class="status">Cuando JAGA planifique una tarea, los pasos aparecerán aquí.</p></div></section>
+    <section class="pane" id="pane-files" role="tabpanel"><h3>Espacio de trabajo</h3><div class="crumb" id="crumb">.</div><div class="row" style="display:flex;gap:8px"><button class="btn sm" id="filesUp" type="button">↑ Subir</button><button class="btn sm" id="filesRefresh" type="button">↻</button></div><div id="fileList"></div></section>
+    <section class="pane" id="pane-screen" role="tabpanel"><h3>Control de pantalla</h3><div id="screenInfo" class="status">Desactivado. Actívalo en Ajustes (empieza en «prueba en seco»).</div><div id="screenShot"></div><table class="latency" id="latency"></table></section>
+    <section class="pane" id="pane-memory" role="tabpanel"><h3>Lo que recuerdo</h3><div style="display:flex;gap:8px"><input class="search" id="memInput" placeholder="Añadir un recuerdo…" aria-label="Nuevo recuerdo"><button class="btn sm" id="memAdd" type="button">Añadir</button></div><div id="memList"></div></section>
+    <section class="pane" id="pane-tools" role="tabpanel"><h3>Mis herramientas</h3><div id="toolList"></div></section>
+    <section class="pane" id="pane-self" role="tabpanel"><h3>Automejora</h3><p class="status">Los parches que JAGA se aplica a sí mismo (siempre con tu aprobación y pruebas).</p><div id="patchList"></div><button class="btn sm" id="restart" type="button">↻ Reiniciar JAGA</button></section>
+  </aside>
+</div>
 
-    <script>
-        let serverUrl = localStorage.getItem('jaga_server') || '';
-        let authToken = localStorage.getItem('jaga_token') || 'c403ca68066950d6785e3439dd80e98373cf2e22ba179f2ab2da12d757bbe7a7';
-        
-        if(serverUrl) document.getElementById('serverUrl').value = serverUrl;
-        if(authToken) document.getElementById('authToken').value = authToken;
+<dialog id="dlgSettings" aria-labelledby="dsT"><div class="dh"><h2 id="dsT">Ajustes</h2><button class="btn sm" data-close type="button" aria-label="Cerrar">✕</button></div><div class="db" id="settingsBody"></div></dialog>
+<dialog id="dlgHelp" aria-labelledby="dhT"><div class="dh"><h2 id="dhT">Atajos de teclado</h2><button class="btn sm" data-close type="button" aria-label="Cerrar">✕</button></div>
+<div class="db"><div class="two"><span><kbd>Enter</kbd> enviar</span><span><kbd>Shift</kbd>+<kbd>Enter</kbd> nueva línea</span><span><kbd>Esc</kbd> detener / cerrar</span><span><kbd>/</kbd> ir al mensaje</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> nueva conversación</span><span><kbd>Ctrl</kbd>+<kbd>B</kbd> conversaciones</span><span><kbd>Ctrl</kbd>+<kbd>.</kbd> panel</span><span><kbd>Ctrl</kbd>+<kbd>,</kbd> ajustes</span><span><kbd>?</kbd> esta ayuda</span><span><kbd>Esc</kbd>×2 (global) detiene el control del PC</span></div></div></dialog>
+<dialog id="dlgView" aria-labelledby="dvT"><div class="dh"><h2 id="dvT">Vista</h2><button class="btn sm" data-close type="button" aria-label="Cerrar">✕</button></div><div class="db"><pre id="viewBody" style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.82rem"></pre></div></dialog>
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+<script>
+"use strict";
+const TOKEN = document.querySelector('meta[name="jaga-token"]').content;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const V = { on: false, mic: null, speaking: false, muted: false, awakeUntil: 0, lastVoice: false, queue: [], starting: false, sr: null };
+const S = { st: null, conv: null, running: false, current: null, plan: [], recognizer: null, handsFree: false, approvals: new Map(), filesPath: ".", tools: {} };
 
-        function togglePanel() {
-            const panel = document.getElementById('textPanel');
-            panel.classList.toggle('open');
+async function api(path, opts = {}) {
+  const res = await fetch(path, { method: opts.method || "GET", headers: { "X-JAGA-Token": TOKEN, "Content-Type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(data.error || ("Error " + res.status));
+  return data;
+}
+function toast(msg, bad) { const t = el("div", "toast" + (bad ? " bad" : ""), msg); $("#toasts").append(t); setTimeout(() => t.remove(), bad ? 7000 : 3500); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+/* ---------- Markdown seguro ---------- */
+function inline(t) {
+  return t.replace(/`([^`\n]+)`/g, (_, c) => `<code class="i">${c}</code>`)
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function md(src) {
+  const blocks = [];
+  let text = String(src).replace(/```([\w+#.-]*)[ \t]*\n([\s\S]*?)(```|$)/g, (_, lang, code) => {
+    blocks.push(`<div class="code"><div class="code-head"><span>${esc(lang || "código")}</span><button class="btn sm" type="button" data-copy>Copiar</button></div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre></div>`);
+    return `\u0000${blocks.length - 1}\u0000`;
+  });
+  text = esc(text);
+  const lines = text.split("\n"), out = [];
+  let list = null, para = [];
+  const flushP = () => { if (para.length) { out.push("<p>" + inline(para.join("<br>")) + "</p>"); para = []; } };
+  const flushL = () => { if (list) { out.push(`<${list.t}>` + list.items.map(i => "<li>" + inline(i) + "</li>").join("") + `</${list.t}>`); list = null; } };
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    let m;
+    if (/^\u0000\d+\u0000$/.test(ln.trim())) { flushP(); flushL(); out.push(ln.trim()); continue; }
+    if ((m = ln.match(/^(#{1,3})\s+(.*)$/))) { flushP(); flushL(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(ln)) { flushP(); flushL(); out.push("<hr>"); continue; }
+    if ((m = ln.match(/^\s*[-*+]\s+(.*)$/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
+    if (/^&gt;\s?/.test(ln)) { flushP(); flushL(); out.push("<blockquote>" + inline(ln.replace(/^&gt;\s?/, "")) + "</blockquote>"); continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      flushP(); flushL();
+      const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      let html = "<table><thead><tr>" + cells(ln).map(c => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>";
+      i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += "<tr>" + cells(lines[i]).map(c => `<td>${inline(c)}</td>`).join("") + "</tr>"; i++; }
+      i--; out.push(html + "</tbody></table>"); continue;
+    }
+    if (ln.trim() === "") { flushP(); flushL(); continue; }
+    flushL(); para.push(ln);
+  }
+  flushP(); flushL();
+  return out.join("\n").replace(/\u0000(\d+)\u0000/g, (_, n) => blocks[+n]);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const code = b.closest(".code").querySelector("code").textContent;
+  navigator.clipboard.writeText(code).then(() => { b.textContent = "¡Copiado!"; setTimeout(() => b.textContent = "Copiar", 1400); }).catch(() => toast("No se pudo copiar", true));
+});
+
+/* ---------- Orbe ---------- */
+class Orb {
+  constructor(canvas, big) {
+    this.c = canvas; this.g = canvas.getContext("2d"); if (!this.g) { this.run = false; return; } this.state = "idle"; this.t = Math.random() * 100; this.big = big;
+    this.pts = []; const n = big ? (canvas.width > 600 ? 460 : 220) : 90;
+    for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; this.pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+    this.colors = { idle: [61, 180, 255], thinking: [255, 220, 0], acting: [255, 176, 46], waiting: [255, 77, 106], error: [255, 77, 106], speaking: [56, 224, 161] };
+    this.k = big ? canvas.width / 500 : 1;
+    this.cur = [61, 180, 255]; this.run = true;
+    this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
+  }
+  set(s) { this.state = s; }
+  loop() {
+    if (!this.run) return;
+    if (!document.hidden && this.c.offsetParent !== null) this.draw();
+    if (document.body.classList.contains("reduce") && this.t > 1) { setTimeout(this.loop, 600); return; }
+    requestAnimationFrame(this.loop);
+  }
+  draw() {
+    const g = this.g, w = this.c.width, h = this.c.height, cx = w / 2;
+    const speed = { idle: .005, thinking: .018, acting: .011, waiting: .008, error: .003, speaking: .012 }[this.state] || .005;
+    this.t += speed;
+    
+    // Flotación constante (movimiento suave arriba y abajo)
+    const floatY = Math.sin(this.t * 1.8) * (this.big ? 10 * this.k : 6);
+    const cy = (h / 2) + floatY;
+    
+    const R = Math.min(w, h) * (this.big && this.k > 1.2 ? .39 : .36);
+    const tgt = this.colors[this.state] || this.colors.idle;
+    for (let i = 0; i < 3; i++) this.cur[i] += (tgt[i] - this.cur[i]) * .06;
+    const [cr, cg, cb] = this.cur.map(Math.round);
+    g.clearRect(0, 0, w, h);
+    
+    // No se expanda (pulse = 1) a menos que esté hablando (speaking)
+    const isSpeaking = this.state === "speaking";
+    const lvl = isSpeaking ? (.45 + .55 * Math.abs(Math.sin(this.t * 95) * Math.sin(this.t * 37))) : 0;
+    const pulse = 1 + (isSpeaking ? (.25 * lvl) : 0);
+    
+    const grad = g.createRadialGradient(cx, cy, R * .1, cx, cy, R * 1.5);
+    grad.addColorStop(0, `rgba(${cr},${cg},${cb},.30)`); grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 7); g.fill();
+    const ca = Math.cos(this.t), sa = Math.sin(this.t), tilt = .35, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const proj = this.pts.map(([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct; return [x1, y2, z2]; });
+    proj.sort((a, b) => a[2] - b[2]);
+    for (const [x, y, z] of proj) {
+      const s = (z + 1.6) / 2.6, px = cx + x * R * pulse, py = cy + y * R * pulse, rad = (this.big ? 2.3 * this.k : 1.4) * s + .3;
+      g.fillStyle = `rgba(${cr},${cg},${cb},${.25 + .75 * s})`; g.beginPath(); g.arc(px, py, rad, 0, 7); g.fill();
+    }
+    g.save(); g.translate(cx, cy); g.rotate(-.5 + Math.sin(this.t * .5) * .08); g.scale(1, .32);
+    g.lineWidth = this.big ? 3 * this.k : 1.6; g.strokeStyle = "rgba(255,77,106,.85)"; g.shadowColor = "rgba(255,77,106,.9)"; g.shadowBlur = this.big ? 14 * this.k : 6;
+    g.beginPath(); g.arc(0, 0, R * 1.32, Math.PI * .08, Math.PI * 1.1); g.stroke(); g.restore();
+    if (this.big && this.k > 1.2) { g.save(); g.font = `italic 800 ${Math.round(R * .95)}px "Segoe UI",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = `rgba(${cr},${cg},${cb},.9)`; g.shadowBlur = 30 * this.k; g.fillStyle = `rgba(235,244,255,${.55 + lvl * .35})`; g.fillText("J", cx, cy + R * .04); g.restore(); }
+  }
+}
+const miniOrb = new Orb($("#miniOrb"), false);
+const stageOrb = new Orb($("#stageOrb"), true);
+let bigOrb = null;
+function setOrb(s) { if (V.speaking && s === "idle") s = "speaking"; miniOrb.set(s); stageOrb.set(s); if (bigOrb) bigOrb.set(s); }
+
+/* ---------- Conversación ---------- */
+const col = () => $("#col");
+function scrollDown(force) { const l = $("#log"); if (force || l.scrollHeight - l.scrollTop - l.clientHeight < 180) l.scrollTop = l.scrollHeight; }
+const TAGS = { read_file: ["LEER", ""], list_dir: ["LEER", ""], search_files: ["BUSCAR", ""], recall: ["MEMORIA", ""], load_skill: ["SKILL", ""], self_status: ["SISTEMA", ""], system_info: ["SISTEMA", ""],
+  write_file: ["ESCRIBIR", "write"], edit_file: ["EDITAR", "write"], remember: ["MEMORIA", "write"], save_skill: ["SKILL", "write"],
+  run_shell: ["SHELL", "exec"], run_python: ["PYTHON", "exec"], web_search: ["WEB", ""], web_fetch: ["WEB", ""], todo_write: ["PLAN", ""], ask_user: ["PREGUNTA", ""],
+  create_tool: ["NUEVA HERRAMIENTA", "self"], delete_tool: ["BORRAR HERRAMIENTA", "self"], self_patch: ["AUTOMEJORA", "self"], self_rollback: ["REVERTIR", "self"],
+  screen_look: ["PANTALLA", "screen"], computer_do: ["CONTROL PC", "screen"] };
+function briefArgs(a) {
+  if (!a) return "";
+  for (const k of ["path", "command", "query", "url", "name", "goal", "question", "content", "code", "reason"]) if (typeof a[k] === "string" && a[k]) return a[k].split("\n")[0].slice(0, 90);
+  const v = Object.values(a).find(x => typeof x === "string"); return v ? v.slice(0, 90) : "";
+}
+function userMsg(text) { const m = el("div", "msg user"); m.append(el("div", "bubble", text)); col().append(m); scrollDown(true); }
+function newTurn() {
+  const root = el("div", "msg assistant busy"); root.append(el("div", "avatar")); const turn = el("div", "turn"); root.append(turn);
+  col().append(root);
+  return { root, turn, textEl: null, raw: "", thinkEl: null, thinkRaw: "", tools: new Map(), screen: null, pending: false };
+}
+function renderText(T) { if (!T.pending) { T.pending = true; requestAnimationFrame(() => { T.pending = false; if (T.textEl) { T.textEl.innerHTML = md(T.raw); scrollDown(); } }); } }
+function onToken(T, text) { if (!T.textEl) { T.textEl = el("div", "content caret"); T.turn.append(T.textEl); } T.raw += text; renderText(T); }
+function onThinking(T, text) {
+  if (!T.thinkEl) { const d = el("details", "think live"); d.open = true; const s = el("summary", null, "Pensando…"); d.append(s, el("div", "tt")); T.turn.append(d); T.thinkEl = d; T.thinkRaw = ""; }
+  T.thinkRaw += text; $(".tt", T.thinkEl).textContent = T.thinkRaw; const tt = $(".tt", T.thinkEl); tt.scrollTop = tt.scrollHeight; scrollDown();
+}
+function endStep(T, content) {
+  if (T.thinkEl) { T.thinkEl.classList.remove("live"); $("summary", T.thinkEl).textContent = "Razonamiento"; T.thinkEl.open = false; T.thinkEl = null; }
+  if (content != null && content.trim()) { if (!T.textEl) { T.textEl = el("div", "content"); T.turn.append(T.textEl); } T.raw = content; T.textEl.innerHTML = md(T.raw); }
+  else if (T.textEl && !T.raw.trim()) T.textEl.remove();
+  if (T.textEl) T.textEl.classList.remove("caret");
+  T.textEl = null; T.raw = "";
+}
+function addTool(T, id, name, args, result) {
+  const [label, cls] = TAGS[name] || ["PLUGIN", ""];
+  const d = el("details", "tool"); const s = el("summary"); s.append(el("span", "tag " + cls, label), el("span", "tname", briefArgs(args)));
+  const st = el("span", "st"); st.append(el("span", "spin")); s.append(st); d.append(s);
+  const body = el("div", "body"); const pa = el("pre"); pa.textContent = JSON.stringify(args || {}, null, 2); body.append(pa); d.append(body);
+  T.turn.append(d); T.tools.set(id, { d, st, body }); scrollDown();
+  if (result) setResult(T, id, result);
+}
+function setResult(T, id, r) {
+  const t = T.tools.get(id); if (!t) return;
+  t.st.textContent = ""; const mark = el("span", r.ok ? "ok" : "bad", r.ok ? "✓" : "✗"); t.st.append(mark);
+  if (r.duration != null) t.st.append(document.createTextNode(" " + r.duration + " s"));
+  const out = el("pre"); out.textContent = r.output || "(sin salida)"; t.body.append(out);
+  if (!r.ok) t.d.open = true;
+}
+function addApproval(T, a) {
+  const box = el("div", "approval" + (a.danger ? " danger" : "")); box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "Aprobación requerida");
+  const h = el("h4"); h.append(el("span", "tag " + (a.risk === "selfmod" || a.risk === "control" || a.risk === "exec" ? "exec" : "write"), a.kind === "question" ? "PREGUNTA" : "APROBACIÓN"), document.createTextNode(a.title || a.tool)); box.append(h);
+  if (a.details) { const p = el("pre"); p.textContent = a.details; box.append(p); }
+  const row = el("div", "row"); box.append(row);
+  const send = (decision, answer) => { api("/api/approve", { method: "POST", body: { id: a.id, decision, answer } }).catch(e => toast(e.message, true)); closeApproval(a.id, decision === "deny" ? "Denegado" : "Permitido"); };
+  if (a.kind === "question") {
+    (a.options || []).forEach(o => { const b = el("button", "btn", o); b.type = "button"; b.onclick = () => send("answer", o); row.append(b); });
+    const inp = el("input"); inp.placeholder = "Escribe tu respuesta…"; inp.setAttribute("aria-label", "Tu respuesta"); const ok = el("button", "btn primary", "Responder"); ok.type = "button";
+    const go = () => inp.value.trim() && send("answer", inp.value.trim()); ok.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    row.append(inp, ok); setTimeout(() => inp.focus(), 50);
+  } else {
+    const yes = el("button", "btn primary", "Permitir"); yes.type = "button"; yes.onclick = () => send("allow"); row.append(yes);
+    if (a.can_session) { const ses = el("button", "btn", "Permitir en esta sesión"); ses.type = "button"; ses.onclick = () => send("allow_session"); row.append(ses); }
+    const no = el("button", "btn danger", "Denegar"); no.type = "button"; no.onclick = () => send("deny"); row.append(no);
+    setTimeout(() => yes.focus(), 50);
+  }
+  T.turn.append(box); S.approvals.set(a.id, box); (S.apData = S.apData || new Map()).set(a.id, a);
+  if (voiceMode() || V.lastVoice) { silence(); speak((a.title || "Necesito tu aprobación") + (a.kind === "question" ? ((a.options || []).length ? ". Opciones: " + a.options.join(", ") : "") : ". ¿Lo permito? Di sí o no."), { limit: 260 }); } setOrb("waiting"); setStatus("Esperando tu aprobación…");
+  document.title = "⚠ Aprobación · JAGA"; scrollDown(true);
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification("JAGA necesita tu aprobación", { body: a.title });
+}
+function closeApproval(id, label) {
+  const box = S.approvals.get(id); if (!box) return; S.approvals.delete(id);
+  box.classList.add("done"); $$("button,input", box).forEach(b => b.disabled = true); const st = el("div", "status", label || "Resuelto"); box.append(st);
+  if (!S.approvals.size) { document.title = "JAGA"; setOrb("thinking"); }
+}
+function setStatus(t) { $("#status").textContent = t; }
+function setRunning(on) {
+  S.running = on; $("#send").hidden = on; $("#stop").hidden = !on; $("#input").disabled = false;
+  if (!on) { setOrb("idle"); setStatus("Listo"); document.title = "JAGA"; if (!voiceMode()) V.lastVoice = V.lastVoice && false; }
+}
+function handle(T, ev) {
+  switch (ev.type) {
+    case "meta": S.conv = ev.conversation_id; break;
+    case "status": if (ev.state === "thinking") { setOrb("thinking"); setStatus("Pensando…" + (ev.model ? " · " + ev.model : "")); } else if (ev.state === "acting") { setOrb("acting"); setStatus("Actuando…"); } break;
+    case "thinking": onThinking(T, ev.text); break;
+    case "token": onToken(T, ev.text); break;
+    case "message": endStep(T, ev.content); break;
+    case "tool_call": addTool(T, ev.id, ev.name, ev.args); break;
+    case "tool_result": setResult(T, ev.id, ev); if (["write_file", "edit_file"].includes(ev.name)) loadFiles(); if (["create_tool", "delete_tool"].includes(ev.name) || ev.name === "self_patch") refreshState(); break;
+    case "approval": addApproval(T, ev); break;
+    case "approval_closed": closeApproval(ev.id); break;
+    case "plan": updatePlan(ev.items); break;
+    case "screen": showScreen(T, ev); break;
+    case "computer_step": stepScreen(T, ev); break;
+    case "notice": T.turn.append(el("div", "notice", ev.message)); break;
+    case "error": T.turn.append(el("div", "errorbox", "⚠ " + ev.message)); setOrb("error"); toast(ev.message, true); if (voiceMode() || V.lastVoice) speak("Tuve un problema. " + String(ev.message).split(/[.\n]/)[0].slice(0, 160), { limit: 220 }); break;
+    case "cancelled": T.turn.append(el("div", "notice", "Detenido por ti.")); break;
+    case "done": endStep(T); setStatus(`Listo · ${ev.steps} paso(s)` + (ev.usage && ev.usage.output ? ` · ${ev.usage.output} tokens` : "")); if (voiceMode() || V.lastVoice || (S.st && S.st.settings.tts)) speak(ev.content); V.lastVoice = false; break;
+    case "end": break;
+  }
+  scrollDown();
+}
+async function send(text) {
+  text = (text || "").trim(); if (!text || S.running) return;
+  $("#empty") && $("#empty").remove(); userMsg(text); const inp = $("#input"); inp.value = ""; autosize();
+  const T = newTurn(); S.current = T; setRunning(true); setOrb("thinking"); setStatus("Pensando…");
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "X-JAGA-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify({ message: text, conversation_id: S.conv }) });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || "Error " + res.status); }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n\n")) >= 0) { const chunk = buf.slice(0, i); buf = buf.slice(i + 2); if (chunk.startsWith("data: ")) { try { handle(T, JSON.parse(chunk.slice(6))); } catch (e) { console.error(e); } } }
+    }
+  } catch (e) { T.turn.append(el("div", "errorbox", "⚠ " + e.message)); setOrb("error"); }
+  finally { endStep(T); T.root.classList.remove("busy"); setRunning(false); S.approvals.clear(); loadConvs(); loadPlanFromState(); }
+}
+function stop() { if (S.conv) api("/api/cancel", { method: "POST", body: { conversation_id: S.conv } }).catch(() => {}); silence(); }
+
+/* ---------- Pantalla ---------- */
+function showScreen(T, ev) {
+  if (!T.screen) { const box = el("div", "screen"); const img = el("img"); img.alt = "Captura de pantalla del paso"; const lg = el("div", "log2"); box.append(img, lg); T.turn.append(box); T.screen = { box, img, lg }; }
+  if (ev.image) { T.screen.img.src = "data:image/jpeg;base64," + ev.image; $("#screenShot").replaceChildren(Object.assign(el("img"), { src: T.screen.img.src, alt: "Última captura", style: "width:100%;border-radius:10px;border:1px solid var(--line)" })); }
+  setOrb("acting");
+}
+function stepScreen(T, ev) { if (!T.screen) showScreen(T, {}); T.screen.lg.textContent += `${ev.step}. ${ev.action}${ev.x != null ? ` (${ev.x}, ${ev.y})` : ""} — ${ev.reason || ""}${ev.mode === "dry" ? "  [prueba en seco]" : ""}\n`; }
+
+/* ---------- Historial ---------- */
+function showEmpty() {
+  col().replaceChildren(); const w = el("div", "empty"); w.id = "empty";
+  const cv = el("canvas"); cv.id = "bigOrb"; cv.width = 500; cv.height = 500; cv.setAttribute("aria-hidden", "true"); w.append(cv);
+  const h = new Date().getHours(), g = h < 6 ? "Buenas noches" : h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+  w.append(el("h1", null, g + ". ¿Qué construimos hoy?"), el("p", null, "Pienso, planifico y actúo con herramientas reales. Si me falta una capacidad, puedo crearla."));
+  const bn = banners(); bn.forEach(b => w.append(b));
+  const chips = el("div", "chips");
+  ["Crea una herramienta que convierta un CSV a Excel y pruébala", "Analiza la carpeta de trabajo y dime qué hay", "Escribe un script que renombre mis fotos por fecha y ejecútalo en seco", "Busca en la web las novedades de Python y hazme un resumen"].forEach(t => { const b = el("button", "sugg", t); b.type = "button"; b.onclick = () => send(t); chips.append(b); });
+  w.append(chips); col().append(w);
+  bigOrb = new Orb(cv, true); bigOrb.set(miniOrb.state);
+}
+function banners() {
+  const out = [], st = S.st; if (!st) return out;
+  const mk = (cls, html) => { const b = el("div", "banner " + cls); b.innerHTML = html; return b; };
+  if (!st.integrity) out.push(mk("bad", "<b>Integridad alterada.</b> Un archivo del núcleo de seguridad cambió; el agente está detenido hasta restaurarlo."));
+  if (st.settings.provider === "omniroute") {
+    const o = st.providers.omniroute;
+    if (o.state === "auth") out.push(mk("bad", "<b>OmniRoute pide una clave de API.</b> Créala en su panel (<code>http://localhost:20128</code> → Endpoints / API Manager) y pégala en Ajustes → Clave de OmniRoute."));
+    else if (!o.available) out.push(mk("bad", "<b>OmniRoute no responde</b> en <code>" + (o.url || "sin URL") + "</code>. Inícialo con <code>omniroute</code> (o <code>scripts\\start-omniroute.ps1</code>), revisa la URL/clave en Ajustes y recarga."));
+    else if (!st.models.omniroute.length) out.push(mk("", "<b>OmniRoute no tiene modelos.</b> Abre su panel (<code>http://localhost:20128</code>), conecta un proveedor y crea un combo."));
+  }
+  if (st.settings.provider === "ollama") {
+    if (!st.providers.ollama.available) out.push(mk("bad", "<b>Ollama no responde.</b> Ábrelo e inicia el servicio (<code>ollama serve</code>) y recarga."));
+    else if (!st.models.ollama.length) out.push(mk("", "<b>No hay modelos instalados.</b> Prueba: <code>ollama pull qwen3:8b</code>"));
+    else if (!st.models.ollama.some(m => (m.capabilities || []).includes("tools"))) out.push(mk("", "<b>Tus modelos no declaran herramientas nativas.</b> Funcionará con un protocolo de texto, pero rinde mucho más con <code>ollama pull qwen3:8b</code> o <code>qwen2.5-coder:7b</code>."));
+  }
+  return out;
+}
+async function openConv(id) {
+  const c = await api("/api/conversations/" + id); S.conv = id; col().replaceChildren(); $("#title").textContent = c.title; let T = null;
+  for (const m of c.messages) {
+    if (m.role === "user") { userMsg(m.content); T = null; }
+    else if (m.role === "assistant") {
+      if (!T) { T = newTurn(); T.root.classList.remove("busy"); }
+      if (m.thinking) { onThinking(T, m.thinking); endStep(T); }
+      if (m.content) { onToken(T, m.content); endStep(T, m.content); }
+      (m.tool_calls || []).forEach(tc => addTool(T, tc.id, tc.name, tc.arguments));
+    } else if (m.role === "tool" && T) setResult(T, m.tool_call_id, { ok: m.ok !== false, output: m.content });
+  }
+  updatePlan(c.plan || []); scrollDown(true); loadConvs(); if (innerWidth < 980) $("#app").classList.remove("side-open");
+}
+function newChat() { if (S.running) return; S.conv = null; $("#title").textContent = "JAGA"; updatePlan([]); showEmpty(); loadConvs(); $("#input").focus(); if (innerWidth < 980) $("#app").classList.remove("side-open"); }
+async function loadConvs() {
+  const q = $("#search").value.trim(); let data; try { data = await api("/api/conversations" + (q ? "?q=" + encodeURIComponent(q) : "")); } catch (e) { return; }
+  const box = $("#convs"); box.replaceChildren();
+  data.items.forEach(c => {
+    const row = el("div", "conv" + (c.id === S.conv ? " active" : "")); row.setAttribute("role", "listitem");
+    const o = el("button", "open", c.title); o.type = "button"; o.onclick = () => !S.running && openConv(c.id);
+    const d = el("button", "del", "✕"); d.type = "button"; d.setAttribute("aria-label", "Eliminar conversación " + c.title);
+    d.onclick = async () => { if (!confirm("¿Eliminar esta conversación?")) return; await api("/api/conversations/" + c.id, { method: "DELETE" }); if (S.conv === c.id) newChat(); else loadConvs(); };
+    row.append(o, d); box.append(row);
+  });
+}
+
+/* ---------- Paneles ---------- */
+function updatePlan(items) {
+  S.plan = items || []; const list = $("#planList"); list.replaceChildren();
+  if (!S.plan.length) { list.append(el("p", "status", "Cuando JAGA planifique una tarea, los pasos aparecerán aquí.")); $("#planBar").style.width = "0%"; $("#planChip").hidden = true; return; }
+  const done = S.plan.filter(i => i.status === "done").length;
+  S.plan.forEach(i => { const r = el("div", "todo " + i.status); r.append(el("i"), el("span", null, i.content)); list.append(r); });
+  $("#planBar").style.width = Math.round(100 * done / S.plan.length) + "%";
+  const c = $("#planChip"); c.hidden = false; c.textContent = `Plan ${done}/${S.plan.length}`;
+}
+async function loadPlanFromState() { if (!S.conv) return; try { const c = await api("/api/conversations/" + S.conv); updatePlan(c.plan || []); } catch (e) {} }
+async function loadFiles(path) {
+  if (path != null) S.filesPath = path;
+  try {
+    const d = await api("/api/files?path=" + encodeURIComponent(S.filesPath)); S.filesPath = d.path; $("#crumb").textContent = d.path === "." ? "carpeta de trabajo" : d.path;
+    const box = $("#fileList"); box.replaceChildren();
+    if (!d.items.length) box.append(el("p", "status", "Carpeta vacía. Pídele a JAGA que cree algo."));
+    d.items.forEach(f => {
+      const it = el("div", "item"); const b = el("button", "grow", (f.dir ? "📁 " : "📄 ") + f.name); b.type = "button"; b.style.cssText = "background:none;border:0;text-align:left;padding:4px";
+      b.onclick = async () => { if (f.dir) return loadFiles(f.path); try { const r = await api("/api/file?path=" + encodeURIComponent(f.path)); $("#dvT").textContent = f.name; $("#viewBody").textContent = r.binary ? "(archivo binario)" : r.content; $("#dlgView").showModal(); } catch (e) { toast(e.message, true); } };
+      it.append(b, el("small", null, f.dir ? "" : f.size + " B")); box.append(it);
+    });
+  } catch (e) { $("#fileList").textContent = e.message; }
+}
+async function loadMemory() {
+  const d = await api("/api/memory"), box = $("#memList"); box.replaceChildren();
+  if (!d.items.length) box.append(el("p", "status", "Aún no recuerdo nada. Dime «recuerda que…» o añádelo aquí."));
+  d.items.forEach(m => { const it = el("div", "item"); const g = el("div", "grow", m.content); if (m.tags) g.append(el("small", null, "#" + m.tags)); const x = el("button", "btn sm", "✕"); x.type = "button"; x.setAttribute("aria-label", "Olvidar"); x.onclick = async () => { await api("/api/memory/" + m.id, { method: "DELETE" }); loadMemory(); }; it.append(g, x); box.append(it); });
+}
+function renderTools() {
+  const st = S.st; if (!st) return; const box = $("#toolList"); box.replaceChildren();
+  box.append(el("p", "status", `${st.tools.filter(t => t.source === "builtin").length} herramientas integradas · ${st.plugins.length} creadas por JAGA · ${st.skills.length} skills`));
+  st.plugins.forEach(p => {
+    const it = el("div", "item"); const g = el("div", "grow", p.name); g.append(el("small", null, p.description + " · riesgo: " + p.risk));
+    const v = el("button", "btn sm", "Código"); v.type = "button"; v.onclick = async () => { const d = await api("/api/plugins/" + p.name); $("#dvT").textContent = "Plugin: " + p.name; $("#viewBody").textContent = d.code; $("#dlgView").showModal(); };
+    const x = el("button", "btn sm danger", "Borrar"); x.type = "button"; x.onclick = async () => { if (!confirm("¿Eliminar la herramienta " + p.name + "?")) return; await api("/api/plugins/" + p.name, { method: "DELETE" }); refreshState(); };
+    it.append(g, v, x); box.append(it);
+  });
+  if (!st.plugins.length) box.append(el("p", "status", "Pídele a JAGA algo que no sepa hacer y creará la herramienta (con tu aprobación)."));
+  st.skills.forEach(s => { const it = el("div", "item"); const g = el("div", "grow", "🧩 " + s.name); g.append(el("small", null, s.description)); it.append(g); box.append(it); });
+  const names = st.tools.filter(t => t.source === "builtin").map(t => t.name).join(", "); box.append(el("p", "status", "Integradas: " + names));
+}
+function renderPatches() {
+  const st = S.st; if (!st) return; const box = $("#patchList"); box.replaceChildren();
+  if (!st.patches.length) box.append(el("p", "status", "Todavía no se ha modificado a sí mismo."));
+  st.patches.forEach(p => {
+    const it = el("div", "item"); const g = el("div", "grow", p.reason || p.id); g.append(el("small", null, p.id + " · " + (p.files || []).join(", ") + (p.rolled_back ? " · revertido" : "")));
+    it.append(g); if (!p.rolled_back) { const b = el("button", "btn sm", "Revertir"); b.type = "button"; b.onclick = async () => { if (!confirm("¿Revertir este parche?")) return; try { const r = await api("/api/patches/rollback", { method: "POST", body: { id: p.id } }); toast(r.message); refreshState(); } catch (e) { toast(e.message, true); } }; it.append(b); }
+    box.append(it);
+  });
+}
+async function loadLatency() {
+  const t = $("#latency"); t.replaceChildren(); try { const d = await api("/api/latency"); const rows = d.items.filter(r => r.kind === "step").slice(-10);
+    if (!rows.length) return; const h = el("tr"); ["paso", "ver", "pensar", "actuar"].forEach(x => h.append(el("th", null, x))); t.append(h);
+    rows.forEach(r => { const tr = el("tr"); [r.action, r.observe_ms + "ms", r.infer_ms + "ms", r.dispatch_ms + "ms"].forEach(x => tr.append(el("td", null, x))); t.append(tr); }); } catch (e) {}
+}
+$$("#tabs .tab").forEach(t => t.onclick = () => {
+  $$("#tabs .tab").forEach(x => x.setAttribute("aria-selected", x === t)); $$(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + t.dataset.pane));
+  const k = t.dataset.pane; if (k === "files") loadFiles(); if (k === "memory") loadMemory(); if (k === "tools") renderTools(); if (k === "self") renderPatches(); if (k === "screen") loadLatency();
+});
+$("#filesUp").onclick = () => { const p = S.filesPath; loadFiles(p === "." || !p.includes("/") ? "." : p.slice(0, p.lastIndexOf("/"))); };
+$("#filesRefresh").onclick = () => loadFiles();
+$("#memAdd").onclick = async () => { const i = $("#memInput"); if (!i.value.trim()) return; await api("/api/memory", { method: "POST", body: { content: i.value.trim(), tags: "usuario" } }); i.value = ""; loadMemory(); };
+$("#restart").onclick = async () => {
+  if (!confirm("¿Reiniciar JAGA para cargar los cambios?")) return; try { await api("/api/restart", { method: "POST", body: {} }); } catch (e) {}
+  toast("Reiniciando…"); const poll = async () => { try { const r = await fetch("/api/info"); if (r.ok) return location.reload(); } catch (e) {} setTimeout(poll, 900); }; setTimeout(poll, 1800);
+};
+
+/* ---------- Estado y ajustes ---------- */
+async function refreshState() {
+  let st; try { st = await api("/api/state"); } catch (e) { $("#connDot").className = "dot bad"; $("#connText").textContent = "Sin conexión"; return; }
+  S.st = st; const s = st.settings, ok = st.providers[s.provider].available;
+  $("#connDot").className = "dot " + (ok ? "ok" : "bad"); $("#connText").textContent = s.provider === "ollama" ? (ok ? "Ollama conectado" : "Ollama apagado") : s.provider === "omniroute" ? (ok ? "OmniRoute conectado" : (s.provider === "omniroute" && st.providers.omniroute.state === "auth" ? "OmniRoute: falta clave" : "OmniRoute sin conexión")) : (ok ? "Claude API" : "Falta clave de Claude");
+  fillModels(); applySettings(); renderTools(); renderPatches(); renderStageNotes();
+  if ($("#empty") && !S.running) { const keep = $("#bigOrb"); const bs = $$("#empty .banner"); bs.forEach(b => b.remove()); const chips = $("#empty .chips"); banners().forEach(b => chips.before(b)); }
+}
+function fillModels() {
+  const s = S.st.settings, sel = $("#modelSel"); sel.replaceChildren(); const list = S.st.models[s.provider] || [];
+  const auto = el("option", null, s.provider === "ollama" ? "Automático" + (S.st.auto_model ? " · " + S.st.auto_model : "") : s.provider === "omniroute" ? "Automático · JAGA elige según la tarea" : "—"); auto.value = ""; if (s.provider !== "anthropic") sel.append(auto);
+  list.forEach(m => { const o = el("option", null, m.name + (m.params ? " · " + m.params : "") + ((m.capabilities || []).includes("vision") ? " 👁" : "")); o.value = m.name; sel.append(o); });
+  sel.value = s.provider === "ollama" ? s.model : s.provider === "omniroute" ? s.omniroute_model : s.anthropic_model;
+}
+function applySettings() {
+  const s = S.st.settings; document.documentElement.dataset.theme = s.theme; document.documentElement.style.setProperty("--fs", (16 * s.font_scale) + "px");
+  document.body.classList.toggle("reduce", !!s.reduce_motion); $("#modeSel").value = s.mode;
+  const c = $("#pcChip"); if (s.computer_mode === "off") c.hidden = true; else { c.hidden = false; c.className = "chip " + (s.computer_mode === "live" ? "live" : "dry"); c.textContent = s.computer_mode === "live" ? "🖥 Control en vivo · Esc×2 detiene" : "🖥 Pantalla: prueba en seco"; }
+  $("#screenInfo").textContent = s.computer_mode === "off" ? "Desactivado. Actívalo en Ajustes (empieza en «prueba en seco»)." : (S.st.computer.backend === "windows" ? "Modo " + (s.computer_mode === "live" ? "EN VIVO" : "prueba en seco") + ". Parada de emergencia: pulsa Esc dos veces." : "Este sistema no admite control de pantalla (solo Windows).");
+  S.handsFree = !!s.hands_free; updateHandsFree();
+  if (!S.uiInit) { S.uiInit = true; setUiMode(s.ui_mode === "text" ? "text" : "voice", false); } renderStageNotes();
+}
+async function saveSetting(patch) { try { const r = await api("/api/settings", { method: "POST", body: patch }); S.st.settings = r.settings; applySettings(); fillModels(); await refreshState(); } catch (e) { toast(e.message, true); await refreshState(); } }
+$("#modelSel").onchange = e => saveSetting(S.st.settings.provider === "ollama" ? { model: e.target.value } : S.st.settings.provider === "omniroute" ? { omniroute_model: e.target.value } : { anthropic_model: e.target.value });
+$("#modeSel").onchange = e => saveSetting({ mode: e.target.value });
+function field(label, node, hint) { const f = el("div", "field"); const l = el("label", null, label); if (node.id) l.htmlFor = node.id; f.append(l, node); if (hint) f.append(el("div", "h", hint)); return f; }
+function sel(id, opts, val, on) { const s = el("select"); s.id = id; opts.forEach(([v, t]) => { const o = el("option", null, t); o.value = v; s.append(o); }); s.value = val; s.onchange = () => on(s.value); return s; }
+function chk(id, label, val, on) { const w = el("label", "check"); const i = el("input"); i.type = "checkbox"; i.id = id; i.checked = !!val; i.onchange = () => on(i.checked); w.append(i, document.createTextNode(label)); return w; }
+function buildSettings() {
+  const s = S.st.settings, b = $("#settingsBody"); b.replaceChildren();
+  b.append(field("Proveedor de modelo", sel("sProv", [["omniroute", "OmniRoute (servidores propios, sin Ollama local)"], ["ollama", "Ollama (local, privado)"], ["anthropic", "Claude API (nube, opcional)"]], s.provider, v => saveSetting({ provider: v }).then(buildSettings))));
+  const ou = el("input"); ou.type = "text"; ou.id = "sOmniUrl"; ou.placeholder = "http://127.0.0.1:20128/v1"; ou.value = s.omniroute_url || (S.st.providers.omniroute || {}).url || ""; const oub = el("button", "btn sm", "Aplicar"); oub.type = "button"; oub.onclick = () => saveSetting({ omniroute_url: ou.value }).then(() => toast("URL de OmniRoute actualizada"));
+  const our = el("div", "two"); our.style.gridTemplateColumns = "1fr auto"; our.append(ou, oub); b.append(field("URL de OmniRoute", our, "Local (http://127.0.0.1:20128/v1) o la de tu servidor propio (https://tu-servidor/v1)."));
+  const secretField = (id, label, envName, hint) => {
+    const input = el("input"); input.type = "password"; input.id = id; input.placeholder = `${envName} (dejar vacío no cambia)`; input.autocomplete = "new-password";
+    const button = el("button", "btn sm", "Guardar"); button.type = "button";
+    button.onclick = async () => { if (!input.value) { toast("Escribe una clave o déjala sin cambios.", true); return; } try { await api("/api/secrets", { method: "POST", body: { values: { [envName]: input.value } } }); input.value = ""; toast(`${label} guardada en .env. Se aplicará inmediatamente.`); await refreshState(); } catch (e) { toast(e.message, true); } };
+    const row = el("div", "two"); row.style.gridTemplateColumns = "1fr auto"; row.append(input, button); return field(label, row, hint);
+  };
+  b.append(secretField("sOmniKey", "Clave de OmniRoute", "OMNIROUTE_API_KEY", "Se guarda en el .env aceptado por OmniRoute (%APPDATA%\\omniroute\\.env) y se aplica al instante."));
+  b.append(secretField("sGeminiKey", "Clave de Gemini TTS", "GEMINI_API_KEY", "Se guarda en el .env de JAGA y activa la voz Gemini al instante."));
+  b.append(secretField("sAnthropicKey", "Clave de Anthropic", "ANTHROPIC_API_KEY", "Opcional. Se guarda en el .env de JAGA y no se muestra después."));
+  b.append(secretField("sElevenKey", "Clave de ElevenLabs", "ELEVENLABS_API_KEY", "Opcional; Gemini TTS tiene prioridad cuando existe GEMINI_API_KEY."));
+  b.append(chk("sThink", "Razonamiento extendido (si el modelo lo admite)", s.think, v => saveSetting({ think: v })));
+  b.append(field("Modo de permisos", sel("sMode", [["readonly", "Solo lectura"], ["ask", "Preguntar todo"], ["balanced", "Equilibrado (lecturas y escrituras en la carpeta; pregunta por comandos)"], ["auto", "Autónomo (solo pregunta lo peligroso)"]], s.mode, v => saveSetting({ mode: v })), "Borrar, instalar, descargar, git push y modificar a JAGA siempre piden confirmación."));
+  const ws = el("input"); ws.type = "text"; ws.id = "sWs"; ws.value = s.workspace || S.st.workspace; const wsb = el("button", "btn sm", "Aplicar"); wsb.type = "button"; wsb.onclick = () => saveSetting({ workspace: ws.value }).then(() => { toast("Carpeta de trabajo actualizada"); loadFiles("."); });
+  const wr = el("div", "two"); wr.style.gridTemplateColumns = "1fr auto"; wr.append(ws, wsb); b.append(field("Carpeta de trabajo", wr, "JAGA edita y ejecuta aquí sin molestarte; fuera de ella siempre pregunta."));
+  const nums = el("div", "two"); const ms = el("input"); ms.type = "number"; ms.id = "sSteps"; ms.min = 1; ms.max = 100; ms.value = s.max_steps; ms.onchange = () => saveSetting({ max_steps: +ms.value });
+  nums.append(field("Pasos máximos por tarea", ms), field("Contexto (tokens)", sel("sCtx", [[8192, "8 192"], [16384, "16 384"], [32768, "32 768"], [65536, "65 536"]], s.num_ctx, v => saveSetting({ num_ctx: +v })))); b.append(nums);
+  const key = el("input"); key.type = "password"; key.id = "sKey"; key.placeholder = "sk-ant-…"; key.autocomplete = "off"; const kb = el("button", "btn sm", "Usar clave"); kb.type = "button";
+  kb.onclick = async () => { await api("/api/key", { method: "POST", body: { key: key.value } }); key.value = ""; toast("Clave guardada solo en memoria (no se escribe en disco)."); refreshState(); };
+  const kr = el("div", "two"); kr.style.gridTemplateColumns = "1fr auto"; kr.append(key, kb); b.append(field("Clave de Claude API (opcional)", kr, "Se conserva únicamente mientras JAGA esté abierto. También puedes definir ANTHROPIC_API_KEY."));
+  const vis = (S.st.models.ollama || []).filter(m => (m.capabilities || []).includes("vision")).map(m => [m.name, m.name]);
+  b.append(field("Control de pantalla y teclado", sel("sPc", [["off", "Desactivado"], ["dry", "Prueba en seco (solo describe la acción)"], ["live", "En vivo (mueve ratón y teclado)"]], s.computer_mode, v => { if (v === "live" && !confirm("En vivo JAGA moverá el ratón y escribirá por ti. Podrás detenerlo pulsando Esc dos veces. ¿Activar?")) { buildSettings(); return; } saveSetting({ computer_mode: v }); }), "Windows. Necesita un modelo con visión (p. ej. qwen2.5vl) o Claude. Las acciones sensibles piden confirmación."));
+  b.append(field("Modelo con visión (Ollama)", sel("sVis", [["", "Automático"], ...vis], s.vision_model, v => saveSetting({ vision_model: v }))));
+  b.append(field("Tema", sel("sTheme", [["night", "Noche"], ["contrast", "Alto contraste"], ["light", "Claro"]], s.theme, v => saveSetting({ theme: v }))));
+  const fs = el("input"); fs.type = "range"; fs.id = "sFont"; fs.min = .8; fs.max = 1.6; fs.step = .05; fs.value = s.font_scale; fs.oninput = () => { document.documentElement.style.setProperty("--fs", (16 * fs.value) + "px"); }; fs.onchange = () => saveSetting({ font_scale: +fs.value });
+  b.append(field("Tamaño del texto", fs));
+  b.append(chk("sRed", "Reducir movimiento y animaciones", s.reduce_motion, v => saveSetting({ reduce_motion: v })));
+  b.append(chk("sTts", "Leer las respuestas en voz alta", s.tts, v => saveSetting({ tts: v })));
+  b.append(field("Interfaz", sel("sUi", [["voice", "Voz: solo JAGA en el centro, sin texto"], ["text", "Texto: panel de conversación"]], s.ui_mode, v => setUiMode(v)), "También puedes decir «modo texto» o «modo voz» en cualquier momento."));
+  b.append(chk("sWake", "Exigir «Oye JAGA» antes de cada orden (evita que reaccione a la tele o a otras personas)", s.wake_required, v => saveSetting({ wake_required: v })));
+  b.append(chk("sHf", "Manos libres clásico (solo si desactivas el modo voz)", s.hands_free, v => saveSetting({ hands_free: v })));
+  b.append(el("p", "status", "Voz: si instalaste la voz local (JAGA PRIMERA VEZ) el reconocimiento funciona sin internet; si no, usa el del navegador. En modo voz JAGA siempre responde hablando."));
+}
+$("#openSettings").onclick = () => { buildSettings(); $("#dlgSettings").showModal(); };
+$("#openHelp").onclick = () => $("#dlgHelp").showModal();
+$$("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+
+/* ---------- Voz ---------- */
+let _voices = []; const loadVoices = () => { try { _voices = speechSynthesis.getVoices() || []; } catch (e) {} };
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function cleanForSpeech(text, limit) {
+  let t = String(text || "").replace(/```[\s\S]*?```/g, " (código omitido) ").replace(/https?:\/\/\S+/g, " enlace ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[`*#>|_~]/g, "").replace(/^\s*[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
+  let more = false; if (t.length > limit) { t = t.slice(0, limit); const i = Math.max(t.lastIndexOf(". "), t.lastIndexOf("? "), t.lastIndexOf("! ")); if (i > limit * .5) t = t.slice(0, i + 1); more = true; }
+  return { t, more };
+}
+function speak(text, opts = {}) {
+  if (!text) return;
+  const limit = opts.limit || (voiceMode() ? 1100 : 900);
+  let { t, more } = cleanForSpeech(text, limit);
+  if (!t) return;
+  if (more && voiceMode()) t += " Es largo; si quieres ver el resto, di modo texto.";
+
+  silence();
+  const token = V.token = {};
+  V.speaking = true;
+  setOrb("speaking");
+  const finish = () => {
+    if (V.token !== token) return;
+    setTimeout(() => {
+      if (V.token !== token) return;
+      V.speaking = false;
+      V.token = null;
+      setOrb(S.running ? "thinking" : "idle");
+    }, 400);
+  };
+
+  // Voz neuronal obligatoria. No existe fallback masculino del navegador.
+  fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-JAGA-Token": TOKEN },
+    body: JSON.stringify({ text: t })
+  }).then(res => {
+    if (!res.ok) throw new Error("TTS status " + res.status);
+    return res.blob();
+  }).then(blob => {
+    if (V.token !== token) return;
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    V.audio = audio;
+    audio.onended = () => { URL.revokeObjectURL(url); finish(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); finish(); };
+    audio.play().catch(() => { URL.revokeObjectURL(url); finish(); });
+  }).catch(() => finish());
+}
+
+function silence() {
+  V.token = null;
+  V.speaking = false;
+  try { if (V.audio) { V.audio.pause(); V.audio = null; } } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) {}
+  setOrb(S.running ? "thinking" : "idle");
+}
+function chime() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .09); setTimeout(() => c.close(), 300); } catch (e) {} }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const WAKE = /(?:oye|hey|ok|okay|hola)\s+(?:jaga|jaja|yaga|jaca|haga|jaha)[,.\s]*(.*)$/i;
+/* Voz LOCAL (Vosk en el servidor de JAGA): no depende de internet. El reconocimiento del navegador
+   (Chrome/Edge) envía el audio a Google/Microsoft y falla con "network"/"timed out" sin conexión, con VPN o firewall. */
+const useLocalVoice = () => !!(S.st && S.st.voice && S.st.voice.input_ready) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+function micError(e) {
+  const n = e && e.name;
+  return n === "NotAllowedError" ? "Permiso de micrófono denegado: permítelo en el candado de la barra de direcciones." :
+    n === "NotFoundError" ? "No se detecta ningún micrófono." : "No se pudo abrir el micrófono: " + ((e && e.message) || e);
+}
+function encodeWav16k(chunks, inRate) {
+  let len = 0; for (const c of chunks) len += c.length;
+  const all = new Float32Array(len); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const ratio = inRate / 16000, outLen = Math.floor(all.length / ratio), pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const a = Math.floor(i * ratio), b = Math.max(a + 1, Math.min(all.length, Math.floor((i + 1) * ratio))); let sum = 0;
+    for (let j = a; j < b; j++) sum += all[j];
+    const v = Math.max(-1, Math.min(1, sum / (b - a))); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf);
+  const w = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  return buf;
+}
+async function transcribeLocal(buf) {
+  const res = await fetch("/api/stt", { method: "POST", headers: { "X-JAGA-Token": TOKEN, "Content-Type": "audio/wav" }, body: buf });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(data.error || ("Error " + res.status));
+  return (data.text || "").trim();
+}
+/* Abre el micrófono y entrega cada frase (cortada por silencio) como WAV 16 kHz mono. */
+async function openMic({ onSegment, endSilenceMs = 900, once = false }) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  if (ctx.state === "suspended") { try { await ctx.resume(); } catch (e) {} }
+  if (ctx.state !== "running") { stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); throw Object.assign(new Error("Hace falta un toque para activar el audio"), { name: "NeedGesture" }); }
+  const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), rate = ctx.sampleRate;
+  let pre = [], seg = [], speaking = false, voiced = 0, silent = 0, noise = 0.008, closed = false;
+  function close() { if (closed) return; closed = true; try { proc.disconnect(); src.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); }
+  proc.onaudioprocess = e => {
+    if (closed) return;
+    if (V.speaking || V.muted || (window.speechSynthesis && speechSynthesis.speaking)) { pre = []; seg = []; speaking = false; voiced = silent = 0; window.__micLevel = 0; return; } /* no oírse a sí mismo */
+    const d = new Float32Array(e.inputBuffer.getChannelData(0)); let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+    const rms = Math.sqrt(sum / d.length), ms = d.length / rate * 1000, hot = rms > Math.max(0.015, noise * 3); window.__micLevel = rms;
+    if (!speaking) {
+      noise = noise * 0.95 + rms * 0.05; pre.push(d); if (pre.length > 3) pre.shift();
+      if (hot) { speaking = true; seg = pre.slice(); pre = []; voiced = ms; silent = 0; }
+      return;
+    }
+    seg.push(d); if (hot) { voiced += ms; silent = 0; } else silent += ms;
+    if (silent >= endSilenceMs || seg.length * d.length / rate > 25) {
+      const done = seg, v = voiced; seg = []; speaking = false; voiced = silent = 0;
+      if (v >= 250) { onSegment(encodeWav16k(done, rate)); if (once) close(); }
+    }
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+  return { stop: close, flush: () => { if (speaking && voiced >= 250) onSegment(encodeWav16k(seg, rate)); seg = []; speaking = false; close(); } };
+}
+function speechError(e, onHandsFreeOff) {
+  const code = e && e.error; if (code === "no-speech" || code === "aborted") return false;
+  const msg = { "not-allowed": "Permiso de micrófono denegado.", "service-not-allowed": "El navegador no permite el reconocimiento de voz (revisa los permisos del sitio).",
+    "audio-capture": "No se detecta ningún micrófono.", "network": "El reconocimiento de voz del navegador necesita internet y no pudo contactar su servicio (Google/Microsoft). Ejecuta «JAGA PRIMERA VEZ» para instalar la voz local, que funciona sin internet." }[code] || ("Error de voz: " + code);
+  toast(msg, true); if (code !== "no-speech" && onHandsFreeOff) onHandsFreeOff(); return true;
+}
+function updateHandsFree() {
+  const can = S.handsFree && !V.on && (useLocalVoice() || SR);
+  if (can) { if (!S.hf) (useLocalVoice() ? startHandsFreeLocal() : startHandsFree()); $("#hint").textContent = "🎙 Manos libres activo: di «Oye JAGA, …» · Esc detiene"; }
+  else { stopHandsFree(); $("#hint").innerHTML = "Enter envía · Shift+Enter nueva línea · Esc detiene · <kbd>?</kbd> atajos"; }
+}
+async function startHandsFreeLocal() {
+  if (S.hf) return; const token = {}; S.hf = token; let armed = false, chain = Promise.resolve();
+  try {
+    const m = await openMic({ endSilenceMs: 900, onSegment: buf => { chain = chain.then(async () => {
+      if (!S.handsFree) return;
+      try {
+        const t = await transcribeLocal(buf); if (!t) return; const mm = t.match(WAKE);
+        if (mm) { if (mm[1].trim()) send(mm[1].trim()); else armed = true; } else if (armed) { armed = false; send(t); }
+      } catch (e) { toast("Voz local: " + e.message, true); stopHandsFree(); saveSetting({ hands_free: false }); }
+    }); } });
+    if (S.hf !== token || !S.handsFree) { m.stop(); if (S.hf === token) S.hf = null; return; }
+    S.hf = m;
+  } catch (e) { if (S.hf === token) S.hf = null; toast(micError(e), true); saveSetting({ hands_free: false }); }
+}
+function startHandsFree() {
+  if (!SR || S.hf) return; const r = new SR(); r.lang = navigator.language || "es-ES"; r.continuous = true; r.interimResults = false; S.hf = r; let armed = false;
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { if (!e.results[i].isFinal) continue; const t = e.results[i][0].transcript.trim(); const m = t.match(WAKE);
+    if (m) { if (m[1].trim()) send(m[1].trim()); else armed = true; } else if (armed) { armed = false; send(t); } } };
+  r.onend = () => { if (S.hf === r) { S.hf = null; if (S.handsFree) setTimeout(startHandsFree, 400); } };
+  r.onerror = e => { if (e.error === "no-speech" || e.error === "aborted") return; speechError(e, () => { S.hf = null; saveSetting({ hands_free: false }); }); };
+  try { r.start(); } catch (e) {}
+}
+function stopHandsFree() { if (S.hf) { const r = S.hf; S.hf = null; try { r.stop && r.stop(); } catch (e) {} } }
+$("#mic").onclick = async () => {
+  if (V.on) { toggleMute(); $("#mic").classList.toggle("rec", !V.muted); return; }
+  if (S.dict) { const d = S.dict; S.dict = null; $("#mic").classList.remove("rec"); try { d.flush ? d.flush() : d.stop(); } catch (e) {} return; }
+  if (useLocalVoice()) {
+    let mic = null, timer = null; const mb = $("#mic");
+    const finish = () => { clearTimeout(timer); if (S.dict === mic) S.dict = null; mb.classList.remove("rec"); };
+    mb.classList.add("rec"); S.dict = {};
+    try {
+      mic = await openMic({ once: true, endSilenceMs: 1400, onSegment: async buf => {
+        finish(); mb.disabled = true;
+        try {
+          const t = await transcribeLocal(buf);
+          if (t) { const cur = $("#input").value; $("#input").value = (cur ? cur + " " : "") + t; autosize(); $("#input").focus(); } else toast("No te entendí; prueba de nuevo.", true);
+        } catch (e) { toast("Voz local: " + e.message, true); } finally { mb.disabled = false; }
+      } });
+      if (!S.dict) { mic.stop(); return; }   /* se canceló mientras se abría el micrófono */
+      S.dict = mic; toast("Escuchando… habla y haz una pausa para terminar.");
+      timer = setTimeout(() => { if (S.dict === mic) { mic.stop(); finish(); toast("No detecté voz.", true); } }, 10000);
+    } catch (e) { S.dict = null; mb.classList.remove("rec"); toast(micError(e), true); }
+    return;
+  }
+  if (!SR) return toast("La voz local no está instalada y tu navegador no admite dictado. Ejecuta «JAGA PRIMERA VEZ» o usa Chrome/Edge.", true);
+  const r = new SR(); r.lang = navigator.language || "es-ES"; r.interimResults = true; S.dict = r; const base = $("#input").value; $("#mic").classList.add("rec");
+  r.onresult = e => { let t = ""; for (const x of e.results) t += x[0].transcript; $("#input").value = (base ? base + " " : "") + t; autosize(); };
+  r.onend = () => { S.dict = null; $("#mic").classList.remove("rec"); }; r.onerror = e => { S.dict = null; $("#mic").classList.remove("rec"); speechError(e); }; r.start();
+};
+
+/* ---------- Modo voz: JAGA escucha siempre, responde hablando; el texto solo si se lo pides ---------- */
+const voiceMode = () => document.body.classList.contains("voice");
+function setUiMode(mode, persist = true) {
+  document.body.classList.toggle("voice", mode === "voice"); document.body.classList.toggle("text", mode !== "voice");
+  if (persist && S.st && S.st.settings.ui_mode !== mode) { S.st.settings.ui_mode = mode; api("/api/settings", { method: "POST", body: { ui_mode: mode } }).catch(() => {}); }
+  if (mode === "voice") { renderStageNotes(); if (!V.on) startVoice(); } else { $("#input").focus(); scrollDown(true); }
+}
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const RE = {
+  stop: /^(para|parate|detente|detenerte|basta|callate|silencio|cancela|cancelar|stop|ya basta)( jaga)?$/,
+  text: /\b(modo texto|usar texto|usemos texto|vamos a (usar|escribir|ir a)( el)? (texto|teclado)|abre( el)? (texto|teclado|chat|panel)( de texto)?|quiero escribir|vamos a escribir|mostrar texto|muestrame el texto)\b/,
+  voice: /\b(modo voz|solo voz|vuelve a( la)? voz|volvamos a( la)? voz|vamos a( la)? voz|cierra( el)? (texto|teclado|chat|panel)|oculta( el)? (texto|teclado|chat|panel)|quita( el)? (texto|teclado))\b/,
+  fresh: /^(nueva conversacion|nuevo chat|empecemos de nuevo|empezar de nuevo)$/,
+  yes: /^(si|sii|claro|permitir|permitido|permito|dale|adelante|ok|okay|vale|acepto|autorizo|hazlo|procede|de acuerdo)( jaga)?$/,
+  yesSession: /(en esta sesion|siempre en esta sesion)/,
+  no: /^(no|nop|denegar|denegado|deniega|niego|no lo hagas|no gracias|rechazo|rechazar)( jaga)?$/,
+};
+function renderStageNotes() { const box = $("#stageNotes"); if (!box) return; box.replaceChildren(); if (S.st) banners().forEach(b => box.append(b)); }
+function answerApproval(decision, text) {
+  const [id, box] = [...S.approvals][0] || []; if (!id) return false; const a = (S.apData || new Map()).get(id) || {};
+  const sendIt = (d, ans) => { api("/api/approve", { method: "POST", body: { id, decision: d, answer: ans } }).catch(e => toast(e.message, true)); closeApproval(id, d === "deny" ? "Denegado" : "Permitido"); };
+  if (a.kind === "question") { if (RE.no.test(norm(text)) && !(a.options || []).length) { sendIt("answer", text); } else sendIt("answer", text); return true; }
+  const n = norm(text);
+  if (RE.no.test(n)) { sendIt("deny"); speak("Cancelado.", { limit: 60 }); return true; }
+  if (RE.yes.test(n) || RE.yesSession.test(n)) { sendIt(RE.yesSession.test(n) && a.can_session ? "allow_session" : "allow"); return true; }
+  speak("Necesito un sí o un no.", { limit: 60 }); return true;
+}
+function handleUtterance(raw) {
+  let t = String(raw || "").trim(); if (!t || V.muted) return;
+  const m = t.match(WAKE), woke = !!m; if (woke) t = (m[1] || "").trim();
+  const wakeNeeded = S.st && S.st.settings.wake_required && !S.approvals.size;
+  if (wakeNeeded && !woke && Date.now() > V.awakeUntil) return;
+  V.awakeUntil = Date.now() + 45000;
+  if (!t) { chime(); return; }
+  const n = norm(t), words = n ? n.split(" ").length : 0;
+  if (RE.stop.test(n)) { stop(); silence(); return; }
+  if (S.approvals.size) { answerApproval("auto", t); return; }
+  if (words <= 8 && RE.voice.test(n)) { setUiMode("voice"); if (!V.speaking) chime(); return; }
+  if (words <= 8 && RE.text.test(n)) { setUiMode("text"); chime(); return; }
+  if (words <= 4 && RE.fresh.test(n)) { newChat(); chime(); return; }
+  if (S.running) return;               /* mientras trabaja solo atiende «para» y las aprobaciones */
+  silence(); V.lastVoice = true; send(t);
+}
+async function startVoice() {
+  if (V.on || V.starting) return; V.starting = true;
+  try {
+    if (useLocalVoice()) {
+      let chain = Promise.resolve();
+      V.mic = await openMic({ endSilenceMs: 1000, onSegment: buf => { chain = chain.then(async () => {
+        try { const t = await transcribeLocal(buf); if (t) handleUtterance(t); }
+        catch (e) { toast("Voz local: " + e.message, true); }
+      }); } });
+    } else if (SR) { startSpeechRecognitionLoop(); }
+    else { toast("Este navegador no admite voz. Ejecuta «JAGA PRIMERA VEZ» (voz local) o usa Chrome/Edge.", true); V.starting = false; return; }
+    V.on = true; $("#stageHint").hidden = true; stopHandsFree(); updateCtl();
+  } catch (e) {
+    V.on = false; $("#stageHint").hidden = false;
+    if (e && e.name !== "NeedGesture") { toast(micError(e), true); $("#stageHint").textContent = "No pude abrir el micrófono. Revisa el permiso y toca a JAGA."; }
+  } finally { V.starting = false; updateCtl(); }
+}
+function startSpeechRecognitionLoop() {
+  const r = new SR(); r.lang = navigator.language || "es-ES"; r.continuous = true; r.interimResults = false; V.sr = r;
+  r.onresult = e => { if (V.speaking || V.muted) return; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) handleUtterance(e.results[i][0].transcript); };
+  r.onend = () => { if (V.sr === r && V.on) setTimeout(() => { try { r.start(); } catch (e) {} }, 300); };
+  r.onerror = e => { if (e.error !== "no-speech" && e.error !== "aborted") speechError(e, () => { V.on = false; V.sr = null; updateCtl(); }); };
+  r.start();
+}
+function updateCtl() { const b = $("#ctlMute"); if (!b) return; b.classList.toggle("off", !V.on || V.muted); b.title = !V.on ? "Activar micrófono" : V.muted ? "Micrófono silenciado: toca para activar" : "Micrófono activo: toca para silenciar"; }
+function toggleMute() { if (!V.on) return startVoice(); V.muted = !V.muted; updateCtl(); toast(V.muted ? "Micrófono silenciado" : "Te escucho"); }
+$("#ctlMute").onclick = toggleMute;
+$("#ctlText").onclick = () => setUiMode("text");
+$("#ctlSet").onclick = () => $("#openSettings").click();
+$("#toVoice").onclick = () => setUiMode("voice");
+const stageClick = () => { if (!V.on) return startVoice(); if (V.speaking) return silence(); if (S.running) return stop(); toggleMute(); };
+$("#stageOrb").onclick = stageClick; $("#stageOrb").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stageClick(); } };
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!V.on && !V.starting && S.st) startVoice(); }, { once: true, capture: true }));
+
+/* ---------- Entrada, teclado e inicio ---------- */
+function autosize() { const t = $("#input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 220) + "px"; }
+$("#input").addEventListener("input", autosize);
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($("#input").value); } });
+$("#send").onclick = () => send($("#input").value);
+$("#stop").onclick = stop;
+$("#newChat").onclick = newChat;
+$("#search").addEventListener("input", () => { clearTimeout(S.st_t); S.st_t = setTimeout(loadConvs, 250); });
+$("#toggleSide").onclick = () => { const a = $("#app"); if (innerWidth < 980) a.classList.toggle("side-open"); else a.classList.toggle("side-closed"); };
+$("#togglePanel").onclick = () => $("#app").classList.toggle("panel-open");
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName), mod = e.ctrlKey || e.metaKey;
+  if (e.key === "Escape" && !document.querySelector("dialog[open]") && (S.running || V.speaking)) { if (S.running) stop(); silence(); e.preventDefault(); }
+  else if (mod && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); newChat(); }
+  else if (mod && e.key.toLowerCase() === "b") { e.preventDefault(); $("#toggleSide").click(); }
+  else if (mod && e.key === ".") { e.preventDefault(); $("#togglePanel").click(); }
+  else if (mod && e.key === ",") { e.preventDefault(); $("#openSettings").click(); }
+  else if (!typing && e.key === "/") { e.preventDefault(); $("#input").focus(); }
+  else if (!typing && e.key === "?") { e.preventDefault(); $("#dlgHelp").showModal(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.approvals.size) document.title = "⚠ Aprobación · JAGA"; });
+(async function init() {
+  await refreshState(); showEmpty(); loadConvs(); loadFiles("."); if (!voiceMode()) $("#input").focus();
+  try { const p = await navigator.permissions.query({ name: "microphone" }); if (p.state === "granted") startVoice(); else $("#stageHint").hidden = false; } catch (e) { $("#stageHint").hidden = false; }
+  setInterval(() => { if (!S.running && !document.hidden) refreshState(); }, 20000);
+})();
+</script>
+
+<!-- Drag & Drop Handler -->
+<div id="drop-zone" style="position: fixed; inset: 0; background: rgba(16, 21, 28, 0.85); display: none; place-items: center; z-index: 99999; border: 4px dashed #75dbb1; pointer-events: none;">
+  <div style="font-size: 20px; color: #75dbb1; font-weight: bold; background: #161e27; padding: 20px 30px; border-radius: 12px; border: 1px solid #35414d; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+    📁 Suelta el archivo aquí para subirlo a JAGA
+  </div>
+</div>
+
+<script>
+  (() => {
+    const dropZone = document.getElementById('drop-zone');
+    let dragCounter = 0;
+
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dropZone.style.display = 'grid';
+    });
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropZone.style.display = 'none';
+      }
+    });
+
+    window.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropZone.style.display = 'none';
+
+      const files = e.dataTransfer.files;
+      if (!files || files.length === 0) return;
+
+      const file = files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'X-JAGA-Token': TOKEN },
+          body: formData
+        });
+
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          alert('✅ Archivo subido con éxito al workspace: ' + file.name);
+          if (typeof loadFiles === 'function') loadFiles('.');
+        } else {
+          alert('❌ Error al subir: ' + (data.error || 'Fallo desconocido'));
         }
-
-        function setServer() {
-            serverUrl = document.getElementById('serverUrl').value.trim();
-            localStorage.setItem('jaga_server', serverUrl);
-            checkConnection();
-        }
-
-        function setToken() {
-            authToken = document.getElementById('authToken').value.trim();
-            localStorage.setItem('jaga_token', authToken);
-            appendMsg('Token guardado correctamente.', 'jaga');
-        }
-
-        async function checkConnection() {
-            const status = document.getElementById('status');
-            const holoText = document.getElementById('holoStatusText');
-            if(!serverUrl) { 
-                status.textContent = 'Sin URL'; status.className = ''; 
-                holoText.textContent = '⚠️ Configura tu URL ngrok abajo';
-                return; 
-            }
-            try {
-                const res = await fetch(serverUrl + '/health', { mode: 'cors' });
-                if(res.ok) {
-                    status.textContent = 'Conectado';
-                    status.className = 'connected';
-                    holoText.textContent = '✨ JAGA Holo Activo (Toca para desplegar)';
-                } else {
-                    throw new Error();
-                }
-            } catch {
-                status.textContent = 'Sin conexión';
-                status.className = '';
-                holoText.textContent = '⚠️ Comprueba tu túnel ngrok';
-            }
-        }
-
-        async function send() {
-            const input = document.getElementById('msg');
-            const text = input.value.trim();
-            if(!text || !serverUrl) return;
-            
-            appendMsg(text, 'user');
-            input.value = '';
-
-            try {
-                const res = await fetch(serverUrl + '/api/chat', {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ message: text })
-                });
-                if(res.status === 401) {
-                    appendMsg('Error 401: Token no autorizado.', 'jaga');
-                    return;
-                }
-                const data = await res.json();
-                appendMsg(data.response || 'Procesado.', 'jaga');
-            } catch(e) {
-                appendMsg('Error comunicando con el PC.', 'jaga');
-            }
-        }
-
-        async function authorize() {
-            if(!serverUrl) return;
-            appendMsg('Autorizando...', 'user');
-            try {
-                const res = await fetch(serverUrl + '/api/authorize', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                const data = await res.json();
-                appendMsg(data.response || 'Acción autorizada.', 'jaga');
-            } catch(e) {
-                appendMsg('Error de autorización.', 'jaga');
-            }
-        }
-
-        function appendMsg(text, sender) {
-            const chat = document.getElementById('chat');
-            const div = document.createElement('div');
-            div.className = `msg ${sender}`;
-            div.innerHTML = `<strong>${sender === 'user' ? 'Tú' : 'JAGA'}:</strong> ${text}`;
-            chat.appendChild(div);
-            chat.scrollTop = chat.scrollHeight;
-        }
-
-        setInterval(checkConnection, 10000);
-        if(serverUrl) checkConnection();
-    </script>
+      } catch (err) {
+        alert('❌ Error de conexión al subir el archivo');
+      }
+    });
+  })();
+</script>
+</body>
+</html>
 </body>
 </html>
