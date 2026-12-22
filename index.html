@@ -44,7 +44,7 @@
         }
         #status.connected { background: #22c55e; }
 
-        /* Holograma flotante central */
+        /* Holograma flotante central (estilo anterior) */
         .holo-container {
             flex: 1;
             display: flex;
@@ -217,7 +217,6 @@
         }
         .actions-row button { flex: 1; font-size: 0.85rem; padding: 10px; }
 
-        /* Mensaje inicial */
         .welcome-msg {
             text-align: center;
             color: #94a3b8;
@@ -266,7 +265,7 @@
             <button onclick="send()">Enviar</button>
         </div>
         <div class="actions-row">
-            <button onclick="authorize()" class="auth">⚠️ Autorizar Última Acción</button>
+            <button onclick="authorize()" class="auth">⚠️ Permitir / Autorizar</button>
         </div>
         <div class="welcome-msg">Toca el holograma para abrir/cerrar este panel.</div>
     </div>
@@ -350,7 +349,7 @@
 
         async function authorize() {
             if (!serverUrl) return;
-            appendMsg('Autorizando...', 'user');
+            appendMsg('Permitir / Autorizar...', 'user');
             try {
                 const res = await fetch(serverUrl + '/api/authorize', {
                     method: 'POST',
