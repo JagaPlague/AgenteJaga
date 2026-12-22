@@ -8,72 +8,73 @@
     <meta name="theme-color" content="#030712">
     <style>
         body { font-family: system-ui, sans-serif; background: #030712; color: #f8fafc; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; overflow: hidden; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; z-index: 10; }
         h1 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
         #status { font-size: 0.65rem; padding: 3px 6px; border-radius: 4px; background: #ef4444; }
         #status.connected { background: #22c55e; }
 
         /* Holograma flotante central */
-        .holo-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+        .holo-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; z-index: 5; }
         .holo-avatar {
-            width: 140px; height: 140px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(59,130,246,0.4) 0%, rgba(14,165,233,0.1) 70%, transparent 100%);
-            border: 2px solid rgba(56, 189, 248, 0.6);
+            width: 160px; height: 160px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(59,130,246,0.6) 0%, rgba(14,165,233,0.2) 70%, transparent 100%);
+            border: 2px solid rgba(56, 189, 248, 0.8);
             display: flex; align-items: center; justify-content: center;
             position: relative;
-            box-shadow: 0 0 30px rgba(56, 189, 248, 0.3), inset 0 0 20px rgba(56, 189, 248, 0.3);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.4), inset 0 0 25px rgba(56, 189, 248, 0.4);
             animation: float 4s ease-in-out infinite, pulse-glow 2s ease-in-out infinite;
         }
         .holo-core {
-            width: 70px; height: 70px; border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #06b6d4);
-            box-shadow: 0 0 20px #3b82f6;
-            animation: spin 8s linear infinite;
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4, #6366f1);
+            box-shadow: 0 0 30px #3b82f6;
+            animation: spin 6s linear infinite;
         }
         .holo-rings {
-            position: absolute; width: 180px; height: 180px; border-radius: 50%;
-            border: 1px dashed rgba(56, 189, 248, 0.4);
-            animation: spin-reverse 12s linear infinite;
+            position: absolute; width: 200px; height: 200px; border-radius: 50%;
+            border: 2px dashed rgba(56, 189, 248, 0.5);
+            animation: spin-reverse 10s linear infinite;
         }
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-12px); }
         }
         @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 25px rgba(56, 189, 248, 0.3); }
-            50% { box-shadow: 0 0 45px rgba(56, 189, 248, 0.6); }
+            0%, 100% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.4); }
+            50% { box-shadow: 0 0 60px rgba(56, 189, 248, 0.8); }
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         @keyframes spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
 
-        .holo-status-text { margin-top: 20px; font-size: 0.85rem; color: #38bdf8; text-align: center; height: 24px; }
+        .holo-status-text { margin-top: 25px; font-size: 0.9rem; color: #38bdf8; text-align: center; font-weight: 500; text-shadow: 0 0 10px rgba(56,189,248,0.5); }
 
         /* Panel desplegable de texto y comandos */
         #textPanel {
-            position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.95);
-            border-top: 1px solid #334155; border-radius: 16px 16px 0 0; padding: 15px;
-            transform: translateY(calc(100% - 55px)); transition: transform 0.3s ease;
-            display: flex; flex-direction: column; max-height: 70vh; box-sizing: border-box;
-            backdrop-filter: blur(10px);
+            position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.98);
+            border-top: 2px solid #38bdf8; border-radius: 20px 20px 0 0; padding: 15px;
+            transform: translateY(calc(100% - 60px)); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column; max-height: 75vh; box-sizing: border-box;
+            backdrop-filter: blur(15px); z-index: 100; box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
         }
         #textPanel.open { transform: translateY(0); }
-        .panel-handle { width: 40px; height: 4px; background: #475569; border-radius: 2px; align-self: center; margin-bottom: 10px; cursor: pointer; }
+        .panel-handle { width: 50px; height: 5px; background: #38bdf8; border-radius: 3px; align-self: center; margin-bottom: 12px; cursor: pointer; box-shadow: 0 0 10px #38bdf8; }
         
-        #chat { flex: 1; background: #0f172a; border-radius: 8px; padding: 10px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; min-height: 150px; max-height: 250px; }
-        .msg { padding: 8px 12px; border-radius: 8px; max-width: 85%; font-size: 0.9rem; line-height: 1.3; word-break: break-word; }
-        .user { background: #3b82f6; align-self: flex-end; }
-        .jaga { background: #1e293b; align-self: flex-start; border: 1px solid #334155; }
+        #chat { flex: 1; background: #0b0f19; border-radius: 10px; padding: 12px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px; min-height: 140px; max-height: 240px; }
+        .msg { padding: 9px 13px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; word-break: break-word; }
+        .user { background: #3b82f6; align-self: flex-end; color: white; }
+        .jaga { background: #1e293b; align-self: flex-start; border: 1px solid #334155; color: #f1f5f9; }
 
         .input-box { display: flex; gap: 8px; margin-bottom: 8px; }
-        input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #030712; color: white; font-size: 0.95rem; }
-        button { padding: 10px 16px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+        input { flex: 1; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #030712; color: white; font-size: 0.95rem; outline: none; }
+        input:focus { border-color: #38bdf8; }
+        button { padding: 11px 18px; border-radius: 10px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
         
-        .config-row { display: flex; gap: 8px; font-size: 0.8rem; margin-top: 5px; }
-        .config-row input { font-size: 0.8rem; padding: 6px; }
-        .config-row button { font-size: 0.8rem; padding: 6px 10px; background: #475569; }
+        .config-row { display: flex; gap: 6px; font-size: 0.8rem; margin-top: 5px; }
+        .config-row input { font-size: 0.8rem; padding: 8px; }
+        .config-row button { font-size: 0.8rem; padding: 8px 10px; background: #475569; }
         
         .actions-row { display: flex; gap: 8px; margin-top: 5px; }
-        .actions-row button { flex: 1; background: #eab308; color: #000; font-size: 0.85rem; padding: 8px; }
+        .actions-row button { flex: 1; background: #eab308; color: #000; font-size: 0.85rem; padding: 10px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -82,32 +83,32 @@
         <span id="status">Desconectado</span>
     </header>
 
-    <!-- Holograma flotante -->
+    <!-- Holograma flotante central -->
     <div class="holo-container" onclick="togglePanel()">
         <div class="holo-rings"></div>
         <div class="holo-avatar">
             <div class="holo-core"></div>
         </div>
-        <div class="holo-status-text" id="holoStatusText">Toca para abrir chat y comandos</div>
+        <div class="holo-status-text" id="holoStatusText">✨ Toca aquí para desplegar chat y controles</div>
     </div>
 
     <!-- Panel de chat y ajustes deslizante -->
     <div id="textPanel">
         <div class="panel-handle" onclick="togglePanel()"></div>
         <div id="chat">
-            <div class="msg jaga">Hola. Soy tu asistente JAGA. Escribe comandos o autoriza acciones desde aquí.</div>
+            <div class="msg jaga">Hola. Soy tu holograma JAGA en tiempo real. Escribe comandos o autoriza acciones desde aquí.</div>
         </div>
         <div class="input-box">
             <input type="text" id="msg" placeholder="Escribe un comando para tu PC..." onkeydown="if(event.key==='Enter')send()">
             <button onclick="send()">Enviar</button>
         </div>
         <div class="actions-row">
-            <button onclick="authorize()">⚠️ Autorizar Última</button>
+            <button onclick="authorize()">⚠️ Autorizar Última Acción</button>
         </div>
         <div class="config-row">
             <input type="text" id="serverUrl" placeholder="URL ngrok">
             <button onclick="setServer()">URL</button>
-            <input type="password" id="authToken" placeholder="Token">
+            <input type="password" id="authToken" placeholder="Token Secreto">
             <button onclick="setToken()">Token</button>
         </div>
     </div>
@@ -133,7 +134,7 @@
         function setToken() {
             authToken = document.getElementById('authToken').value.trim();
             localStorage.setItem('jaga_token', authToken);
-            appendMsg('Token guardado.', 'jaga');
+            appendMsg('Token guardado correctamente.', 'jaga');
         }
 
         async function checkConnection() {
@@ -141,7 +142,7 @@
             const holoText = document.getElementById('holoStatusText');
             if(!serverUrl) { 
                 status.textContent = 'Sin URL'; status.className = ''; 
-                holoText.textContent = 'Configura tu URL ngrok abajo';
+                holoText.textContent = '⚠️ Configura tu URL ngrok abajo';
                 return; 
             }
             try {
@@ -149,14 +150,14 @@
                 if(res.ok) {
                     status.textContent = 'Conectado';
                     status.className = 'connected';
-                    holoText.textContent = 'JAGA Enlace Activo (Toca para hablar)';
+                    holoText.textContent = '✨ JAGA Holo Activo (Toca para desplegar)';
                 } else {
                     throw new Error();
                 }
             } catch {
                 status.textContent = 'Sin conexión';
                 status.className = '';
-                holoText.textContent = 'Comprueba tu túnel ngrok';
+                holoText.textContent = '⚠️ Comprueba tu túnel ngrok';
             }
         }
 
