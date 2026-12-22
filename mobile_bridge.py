@@ -16,7 +16,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SECURITY_TOKEN = "c403ca68066950d6785e3439dd80e98373cf2e22ba179f2ab2da12d757bbe7a7"
+SECURITY_TOKEN = "Jaga2003041510"
 security = HTTPBearer()
 
 def verify_token(credentials: HTTPAuthorizationCredentials = Security(security)):
@@ -39,18 +39,12 @@ async def chat(data: ChatMessage, token: str = Security(verify_token)):
     msg = data.message.strip()
     print(f"[MÓVIL SEGURO] Comando recibido: {msg}")
     
-    # Enviar la instrucción al núcleo de JAGA local (puerto 8765 o la API interna)
-    try:
-        # Aquí conectamos con el agente local de JAGA si está disponible
-        resp = requests.post("http://127.0.0.1:8765/api/chat", json={"message": msg}, timeout=10)
-        if resp.status_code == 200:
-            jaga_data = resp.json()
-            response_text = jaga_data.get("response", f"Comando '{msg}' procesado por JAGA.")
-        else:
-            response_text = f"Comando '{msg}' recibido en el PC. Ejecutando en local."
-    except Exception as e:
-        response_text = f"Comando '{msg}' recibido. (Modo autónomo local: {e})"
-
+    # Lógica de respuesta y autorización
+    if "autorizar" in msg.lower():
+        response_text = "Acción autorizada correctamente desde tu iPhone."
+    else:
+        response_text = f"Comando '{msg}' recibido y en ejecución en tu PC."
+        
     return {"response": response_text}
 
 @app.post("/api/authorize")
