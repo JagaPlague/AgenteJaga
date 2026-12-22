@@ -12,14 +12,16 @@
         #status { font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; background: #ef4444; }
         #status.connected { background: #22c55e; }
         #chat { flex: 1; background: #1e293b; border-radius: 8px; padding: 15px; overflow-y: auto; margin-bottom: 15px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
-        .msg { padding: 10px 14px; border-radius: 8px; max-width: 80%; line-height: 1.4; }
+        .msg { padding: 10px 14px; border-radius: 8px; max-width: 80%; line-height: 1.4; word-break: break-word; }
         .user { background: #3b82f6; align-self: flex-end; }
         .jaga { background: #334155; align-self: flex-start; }
         .input-box { display: flex; gap: 10px; margin-bottom: 10px; }
         input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; }
         button { padding: 12px 20px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+        button:active { opacity: 0.8; }
         .controls { display: flex; gap: 10px; }
         .controls button { flex: 1; background: #475569; }
+        .controls button.auth { background: #eab308; color: #000; }
     </style>
 </head>
 <body>
@@ -28,28 +30,40 @@
         <span id="status">Desconectado</span>
     </h1>
     <div id="chat">
-        <div class="msg jaga">Conectando con tu PC... Introduce la URL de tu túnel (ej. ngrok) o IP local.</div>
+        <div class="msg jaga">Configura la URL de tu túnel y tu Token Secreto para conectar con tu PC.</div>
     </div>
     <div class="input-box">
-        <input type="text" id="serverUrl" placeholder="URL del servidor (ej. https://xxx.ngrok-free.app)">
-        <button onclick="setServer()">Conectar</button>
+        <input type="text" id="serverUrl" placeholder="URL ngrok (ej. https://xxxx.ngrok-free.app)">
+        <button onclick="setServer()">Guardar</button>
     </div>
     <div class="input-box">
-        <input type="text" id="msg" placeholder="Escribe un comando o autorización..." onkeydown="if(event.key==='Enter')send()">
+        <input type="password" id="authToken" placeholder="Token Secreto de Ecosistema">
+        <button onclick="setToken()">Token</button>
+    </div>
+    <div class="input-box">
+        <input type="text" id="msg" placeholder="Escribe un comando para tu PC..." onkeydown="if(event.key==='Enter')send()">
         <button onclick="send()">Enviar</button>
     </div>
     <div class="controls">
-        <button onclick="toggleVoice()">🎤 Hablar</button>
-        <button onclick="authorize()">⚠️ Autorizar Última</button>
+        <button onclick="authorize()" class="auth">⚠️ Autorizar</button>
     </div>
     <script>
         let serverUrl = localStorage.getItem('jaga_server') || '';
+        let authToken = localStorage.getItem('jaga_token') || 'c403ca68066950d6785e3439dd80e98373cf2e22ba179f2ab2da12d757bbe7a7';
+        
         if(serverUrl) document.getElementById('serverUrl').value = serverUrl;
+        if(authToken) document.getElementById('authToken').value = authToken;
 
         function setServer() {
             serverUrl = document.getElementById('serverUrl').value.trim();
             localStorage.setItem('jaga_server', serverUrl);
             checkConnection();
+        }
+
+        function setToken() {
+            authToken = document.getElementById('authToken').value.trim();
+            localStorage.setItem('jaga_token', authToken);
+            appendMsg('Token actualizado localmente.', 'jaga');
         }
 
         async function checkConnection() {
@@ -80,9 +94,16 @@
             try {
                 const res = await fetch(serverUrl + '/api/chat', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
                     body: JSON.stringify({ message: text })
                 });
+                if(res.status === 401) {
+                    appendMsg('Error 401: Token no autorizado o incorrecto.', 'jaga');
+                    return;
+                }
                 const data = await res.json();
                 appendMsg(data.response || 'Acción procesada.', 'jaga');
             } catch(e) {
@@ -90,22 +111,21 @@
             }
         }
 
-        function appendMsg(text, sender) {
-            const chat = document.getElementById('chat');
-            const div = document.createElement('div');
-            div.className = `msg ${sender}`;
-            div.innerHTML = `<strong>${sender === 'user' ? 'Tú' : 'JAGA'}:</strong> ${text}`;
-            chat.appendChild(div);
-            chat.scrollTop = chat.scrollHeight;
-        }
-
-        function authorize() {
-            document.getElementById('msg').value = 'AUTORIZAR';
-            send();
-        }
-
-        function toggleVoice() {
-            alert('Reconocimiento de voz móvil en desarrollo.');
+        async function authorize() {
+            if(!serverUrl) return;
+            appendMsg('Solicitando autorización...', 'user');
+            try {
+                const res = await fetch(serverUrl + '/api/authorize', {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                const data = await res.json();
+                appendMsg(data.response || 'Autorizado.', 'jaga');
+            } catch(e) {
+                appendMsg('Error de autorización.', 'jaga');
+            }
         }
 
         setInterval(checkConnection, 10000);
