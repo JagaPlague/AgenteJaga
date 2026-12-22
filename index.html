@@ -3,37 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAGA Mobile</title>
+    <title>JAGA Mobile Control</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <style>
         body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; }
-        h1 { font-size: 1.25rem; margin-bottom: 10px; }
-        #chat { flex: 1; background: #1e293b; border-radius: 8px; padding: 15px; overflow-y: auto; margin-bottom: 15px; border: 1px solid #334155; }
-        .input-group { display: flex; gap: 10px; }
+        h1 { font-size: 1.25rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        #status { font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; background: #ef4444; }
+        #status.connected { background: #22c55e; }
+        #chat { flex: 1; background: #1e293b; border-radius: 8px; padding: 15px; overflow-y: auto; margin-bottom: 15px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 14px; border-radius: 8px; max-width: 80%; line-height: 1.4; }
+        .user { background: #3b82f6; align-self: flex-end; }
+        .jaga { background: #334155; align-self: flex-start; }
+        .input-box { display: flex; gap: 10px; margin-bottom: 10px; }
         input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; }
         button { padding: 12px 20px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+        .controls { display: flex; gap: 10px; }
+        .controls button { flex: 1; background: #475569; }
     </style>
 </head>
 <body>
-    <h1>JAGA Mobile - Autorización y Control</h1>
+    <h1>
+        <span>JAGA Mobile</span>
+        <span id="status">Desconectado</span>
+    </h1>
     <div id="chat">
-        <p><strong>JAGA:</strong> Conectada. Lista para autorizar acciones y recibir comandos.</p>
+        <div class="msg jaga">Conectando con tu PC... Introduce la URL de tu túnel (ej. ngrok) o IP local.</div>
     </div>
-    <div class="input-group">
-        <input type="text" id="msg" placeholder="Escribe un comando..." autofocus>
+    <div class="input-box">
+        <input type="text" id="serverUrl" placeholder="URL del servidor (ej. https://xxx.ngrok-free.app)">
+        <button onclick="setServer()">Conectar</button>
+    </div>
+    <div class="input-box">
+        <input type="text" id="msg" placeholder="Escribe un comando o autorización..." onkeydown="if(event.key==='Enter')send()">
         <button onclick="send()">Enviar</button>
     </div>
-    <script src="sw-register.js"></script>
+    <div class="controls">
+        <button onclick="toggleVoice()">🎤 Hablar</button>
+        <button onclick="authorize()">⚠️ Autorizar Última</button>
+    </div>
     <script>
-        function send() {
-            const m = document.getElementById('msg');
-            if(!m.value) return;
+        let serverUrl = localStorage.getItem('jaga_server') || '';
+        if(serverUrl) document.getElementById('serverUrl').value = serverUrl;
+
+        function setServer() {
+            serverUrl = document.getElementById('serverUrl').value.trim();
+            localStorage.setItem('jaga_server', serverUrl);
+            checkConnection();
+        }
+
+        async function checkConnection() {
+            const status = document.getElementById('status');
+            if(!serverUrl) { status.textContent = 'Sin URL'; status.className = ''; return; }
+            try {
+                const res = await fetch(serverUrl + '/health', { mode: 'cors' });
+                if(res.ok) {
+                    status.textContent = 'Conectado';
+                    status.className = 'connected';
+                } else {
+                    throw new Error();
+                }
+            } catch {
+                status.textContent = 'Error conexión';
+                status.className = '';
+            }
+        }
+
+        async function send() {
+            const input = document.getElementById('msg');
+            const text = input.value.trim();
+            if(!text || !serverUrl) return;
+            
+            appendMsg(text, 'user');
+            input.value = '';
+
+            try {
+                const res = await fetch(serverUrl + '/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await res.json();
+                appendMsg(data.response || 'Acción procesada.', 'jaga');
+            } catch(e) {
+                appendMsg('Error comunicando con tu PC.', 'jaga');
+            }
+        }
+
+        function appendMsg(text, sender) {
             const chat = document.getElementById('chat');
-            chat.innerHTML += `<p><strong>Tú:</strong> ${m.value}</p>`;
-            m.value = '';
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            div.innerHTML = `<strong>${sender === 'user' ? 'Tú' : 'JAGA'}:</strong> ${text}`;
+            chat.appendChild(div);
             chat.scrollTop = chat.scrollHeight;
         }
+
+        function authorize() {
+            document.getElementById('msg').value = 'AUTORIZAR';
+            send();
+        }
+
+        function toggleVoice() {
+            alert('Reconocimiento de voz móvil en desarrollo.');
+        }
+
+        setInterval(checkConnection, 10000);
+        if(serverUrl) checkConnection();
     </script>
 </body>
 </html>
